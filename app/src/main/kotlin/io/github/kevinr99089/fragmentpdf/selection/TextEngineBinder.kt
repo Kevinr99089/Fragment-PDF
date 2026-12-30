@@ -52,7 +52,7 @@ class TextEngineBinder(
         val start = requireNotNull(data.readTypedObject(SelectionBoundary.CREATOR))
         val stop = requireNotNull(data.readTypedObject(SelectionBoundary.CREATOR))
         val page = pages.getOrPut(index) { checkNotNull(document).openPage(index) }
-        return page.select(start, stop)
+        return page.select(start, stop)?.withMergedLines()
     }
 
     companion object {

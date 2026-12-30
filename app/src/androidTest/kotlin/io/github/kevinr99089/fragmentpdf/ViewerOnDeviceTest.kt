@@ -12,6 +12,7 @@ import androidx.pdf.EditablePdfDocument
 import androidx.pdf.PdfDocument
 import androidx.pdf.PdfPoint
 import androidx.pdf.SandboxedPdfLoader
+import androidx.pdf.content.PdfPageTextContent
 import androidx.pdf.selection.Selection
 import androidx.pdf.view.PdfView
 import androidx.test.core.app.ActivityScenario
@@ -56,6 +57,8 @@ class ViewerOnDeviceTest {
         val smoothTime = measureTimeMillis { repeat(STEPS) { smooth.select(it + 1) } } / STEPS
         val originalUpdates = original.countUpdatesWhileMoving()
         val smoothUpdates = smooth.countUpdatesWhileMoving()
+        val areas = smooth.getSelectionBounds(0, PointF(60f, 40f), PointF(80f, 660f))?.selectedContents.orEmpty()
+        report("areas to draw: ${areas.sumOf { it.bounds.size }}")
         report("one selection: library $originalTime ms, smooth $smoothTime ms")
         report("updates during a 2 s drag: library $originalUpdates, smooth $smoothUpdates")
         original.close()
@@ -147,9 +150,8 @@ class ViewerOnDeviceTest {
     }
 
     private suspend fun PdfDocument.select(step: Int): List<Any?> {
-        val end = PointF(100f + step * 200f, 60f + step * 60f)
-        val selection = getSelectionBounds(0, PointF(60f, 40f), end)
-        return selection?.selectedContents.orEmpty().flatMap { it.bounds }
+        val selection = getSelectionBounds(0, PointF(60f, 40f), PointF(80f, 60f + step * 60f))
+        return selection?.selectedContents.orEmpty().filterIsInstance<PdfPageTextContent>().map { it.text }
     }
 
     private suspend fun PdfDocument.countUpdatesWhileMoving(): Int {
@@ -160,7 +162,7 @@ class ViewerOnDeviceTest {
             val previous = job
             job = scope.launch {
                 previous?.cancelAndJoin()
-                getSelectionBounds(0, PointF(60f, 40f), PointF(100f + move * 8f, 60f + move * 2f)) ?: return@launch
+                getSelectionBounds(0, PointF(60f, 40f), PointF(80f, 60f + move * 2.5f)) ?: return@launch
                 updates.incrementAndGet()
             }
             delay(8)
