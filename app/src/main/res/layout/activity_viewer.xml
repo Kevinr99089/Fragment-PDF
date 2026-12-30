@@ -28,13 +28,12 @@
                 android:layout_height="match_parent"
                 android:background="@android:color/black">
 
-                <com.google.android.material.progressindicator.CircularProgressIndicator
-                    android:id="@+id/spinner"
-                    style="@style/Widget.Material3.CircularProgressIndicator"
+                <com.google.android.material.loadingindicator.LoadingIndicator
+                    android:id="@+id/loading_indicator"
+                    style="@style/Widget.Material3.LoadingIndicator"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:indeterminate="true" />
+                    android:layout_gravity="center" />
             </FrameLayout>
         </io.github.kevinr99089.fragmentpdf.GlassSourceLayout>
 

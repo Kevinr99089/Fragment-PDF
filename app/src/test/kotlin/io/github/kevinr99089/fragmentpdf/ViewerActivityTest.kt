@@ -20,7 +20,7 @@ import androidx.pdf.PdfPoint
 import androidx.pdf.view.PdfView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
-import com.google.android.material.progressindicator.CircularProgressIndicator
+import com.google.android.material.loadingindicator.LoadingIndicator
 import java.io.File
 import java.time.Duration
 import java.util.concurrent.CountDownLatch
@@ -85,18 +85,32 @@ class ViewerActivityTest {
     }
 
     @Test
-    fun `spins with the accent color of the system palette`() {
+    fun `loading shape moves with the accent color of the system palette`() {
         setAnimationScale(1f)
+        val rendering = CountDownLatch(1)
+        FakePdfEngine(rendering = rendering).install(context)
         launch { activity ->
-            assertTrue(activity.spinner.isIndeterminate)
-            assertEquals(activity.getColor(android.R.color.system_primary_dark), activity.spinner.indicatorColor.single())
+            activity.loadingIndicator.isVisible = false
+            activity.loadingIndicator.isVisible = true
+            val before = activity.loadingShape()
+            ShadowLooper.idleMainLooper(300, TimeUnit.MILLISECONDS)
+            val after = activity.loadingShape()
+            rendering.countDown()
+            val color = activity.getColor(android.R.color.system_primary_dark)
+            assertTrue(color in before.pixels())
+            assertFalse(before.sameAs(after))
         }
     }
 
     @Test
-    fun `shows a still circle when animations are off`() = launch { activity ->
-        assertFalse(activity.spinner.isIndeterminate)
-        assertEquals(75, activity.spinner.progress)
+    fun `shows a still shape instead of an arrow when animations are off`() {
+        val rendering = CountDownLatch(1)
+        FakePdfEngine(rendering = rendering).install(context)
+        launch { activity ->
+            val shape = activity.loadingShape()
+            rendering.countDown()
+            assertEquals(activity.getColor(android.R.color.system_primary_dark), shape.getPixel(shape.width / 2, shape.height / 2))
+        }
     }
 
     @Test
@@ -316,8 +330,16 @@ class ViewerActivityTest {
         view.draw(Canvas(Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)))
     }
 
-    private val ViewerActivity.spinner: CircularProgressIndicator
-        get() = findViewById(R.id.spinner)
+    private fun ViewerActivity.loadingShape(): Bitmap {
+        val view = loadingIndicator
+        return Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888).also { view.draw(Canvas(it)) }
+    }
+
+    private fun Bitmap.pixels(): Set<Int> =
+        IntArray(width * height).also { getPixels(it, 0, width, 0, 0, width, height) }.toSet()
+
+    private val ViewerActivity.loadingIndicator: LoadingIndicator
+        get() = findViewById(R.id.loading_indicator)
 
     private val ViewerActivity.loading: View
         get() = findViewById(R.id.loading)
