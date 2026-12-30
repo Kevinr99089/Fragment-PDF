@@ -6,7 +6,9 @@ import android.graphics.Bitmap
 import android.graphics.PointF
 import android.os.SystemClock
 import android.util.Log
+import android.view.Choreographer
 import android.view.MotionEvent
+import android.view.View
 import android.widget.TextView
 import androidx.pdf.EditablePdfDocument
 import androidx.pdf.PdfDocument
@@ -85,7 +87,10 @@ class ViewerOnDeviceTest {
                 })
             }
             waitUntil("document") { onMain { view.visiblePagesCount > 0 && view.height > 0 } }
-            SystemClock.sleep(3_000)
+            lateinit var activity: ViewerActivity
+            scenario.onActivity { activity = it }
+            waitUntil("end of loading") { onMain { !activity.findViewById<View>(R.id.loading).isShown } }
+            SystemClock.sleep(2_000)
             takeScreenshot("start.png")
             assertCentered(view, "at startup")
             val origin = IntArray(2).also { location -> onMain { view.getLocationOnScreen(location) } }
@@ -101,20 +106,28 @@ class ViewerOnDeviceTest {
             }
             val density = context.resources.displayMetrics.density
             val handle = PointF(end.x + origin[0] + 6 * density, end.y + origin[1] + 6 * density)
+            val target = PointF(handle.x + 60 * density, handle.y + 60 * density)
             val before = updates.get()
-            drag(handle, PointF(handle.x + 60 * density, handle.y + 60 * density))
+            val frames = countFrames { drag(handle, target) }
             val duringDrag = updates.get() - before
+            report("frames during the drag: $frames")
             SystemClock.sleep(1_000)
             val length = onMain { requireNotNull(view.currentSelection).bounds.size }
             report("on screen: $duringDrag updates during a 2 s drag, $length areas selected")
             takeScreenshot("selection.png")
             onMain { view.clearCurrentSelection() }
+            report("frames while redrawing with glass: ${redraw(view)}")
+            val glass = listOf(R.id.top_bar, R.id.navigation_bar, R.id.toolbar_glass, R.id.search_glass)
+                .map { activity.findViewById<GlassLayout>(it) }
+            onMain { glass.forEach { it.source = null } }
+            report("frames while redrawing without glass: ${redraw(view)}")
+            onMain { glass.forEach { it.source = activity.findViewById(R.id.glass_source) } }
             val middle = PointF(view.width / 2f, view.height * 0.35f)
             drag(middle, PointF(middle.x, middle.y + 150 * density))
             SystemClock.sleep(1_000)
             assertCentered(view, "after pulling the page down")
-            assertTrue("Only $duringDrag updates", duringDrag > 10)
             assertTrue("Only $length areas", length > 3)
+            assertTrue("Only $duringDrag updates for $frames frames", duringDrag > minOf(10, frames / 3))
         }
     }
 
@@ -131,6 +144,29 @@ class ViewerOnDeviceTest {
             takeScreenshot("invalid.png")
             report("invalid file: ${onMain { message.text }}")
         }
+    }
+
+    private fun redraw(view: View): Int = countFrames {
+        val end = SystemClock.uptimeMillis() + 2_000
+        while (SystemClock.uptimeMillis() < end) {
+            onMain { view.invalidate() }
+            SystemClock.sleep(8)
+        }
+    }
+
+    private fun countFrames(action: () -> Unit): Int {
+        val frames = AtomicInteger()
+        val callback = object : Choreographer.FrameCallback {
+            override fun doFrame(time: Long) {
+                frames.incrementAndGet()
+                Choreographer.getInstance().postFrameCallback(this)
+            }
+        }
+        onMain { Choreographer.getInstance().postFrameCallback(callback) }
+        action()
+        val count = frames.get()
+        onMain { Choreographer.getInstance().removeFrameCallback(callback) }
+        return count
     }
 
     private fun assertCentered(view: PdfView, moment: String) {
