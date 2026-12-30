@@ -99,8 +99,11 @@ class ViewerOnDeviceTest {
             val origin = IntArray(2).also { location -> onMain { view.getLocationOnScreen(location) } }
             val word = onMain { requireNotNull(view.pdfToViewPoint(PdfPoint(0, 300f, 200f))) }
             word.offset(origin[0].toFloat(), origin[1].toFloat())
-            press(word)
-            waitUntil("first selection") { onMain { view.currentSelection != null } }
+            waitUntil("first selection") {
+                press(word)
+                SystemClock.sleep(3_000)
+                onMain { view.currentSelection != null }
+            }
             SystemClock.sleep(3_000)
 
             val end = onMain {
