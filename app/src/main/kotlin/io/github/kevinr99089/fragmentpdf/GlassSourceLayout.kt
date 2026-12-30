@@ -48,6 +48,6 @@ class GlassSourceLayout @JvmOverloads constructor(
 
     override fun onDescendantInvalidated(child: View, target: View) {
         super.onDescendantInvalidated(child, target)
-        surfaces.forEach(View::invalidate)
+        surfaces.forEach { if (it.isShown) it.invalidate() }
     }
 }

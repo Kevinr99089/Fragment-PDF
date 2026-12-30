@@ -16,7 +16,7 @@ import kotlin.math.min
 
 class FadingCursor(
     private val field: View,
-    @param:ColorInt color: Int,
+    @ColorInt color: Int,
     @field:Px private val thickness: Int,
 ) : Drawable() {
 
