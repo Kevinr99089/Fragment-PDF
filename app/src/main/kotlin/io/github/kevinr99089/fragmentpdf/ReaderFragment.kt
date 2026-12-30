@@ -11,13 +11,26 @@ import androidx.core.view.updatePadding
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.pdf.ExperimentalPdfApi
 import androidx.pdf.PdfDocument
 import androidx.pdf.PdfFeature
+import androidx.pdf.SandboxedPdfLoader
 import androidx.pdf.view.PdfView
+import androidx.pdf.viewer.fragment.PdfDocumentViewModel
 import androidx.pdf.viewer.fragment.PdfViewerFragment
 import com.google.android.material.color.MaterialColors
+import io.github.kevinr99089.fragmentpdf.selection.SmoothSelectionLoader
+import java.util.concurrent.Executors
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.launch
 
+@SuppressLint("RestrictedApi")
 class ReaderFragment : PdfViewerFragment() {
 
     interface Host {
@@ -31,10 +44,22 @@ class ReaderFragment : PdfViewerFragment() {
         fun onSearchToggled()
     }
 
+    override val documentViewModel: PdfDocumentViewModel by viewModels {
+        viewModelFactory {
+            initializer {
+                val application = checkNotNull(this[APPLICATION_KEY])
+                val worker = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
+                val loader = SmoothSelectionLoader(application, SandboxedPdfLoader(application, worker))
+                PdfDocumentViewModel(createSavedStateHandle(), loader)
+            }
+        }
+    }
+
     var isPasswordProtected = false
         private set
 
     private var pageView: PdfView? = null
+    private var centering: ShortDocumentCentering? = null
     private var searchBar: View? = null
     private var searchBarPadding = 0
     private var statusBarHeight = 0
@@ -56,6 +81,7 @@ class ReaderFragment : PdfViewerFragment() {
         if (uri == documentUri) return
         isPasswordProtected = false
         host.onLoadingStarted()
+        centering?.clear()
         documentUri = uri
     }
 
@@ -69,6 +95,7 @@ class ReaderFragment : PdfViewerFragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         pageView = null
+        centering = null
         searchBar = null
     }
 
@@ -86,7 +113,7 @@ class ReaderFragment : PdfViewerFragment() {
     @OptIn(ExperimentalPdfApi::class)
     override fun onPdfViewCreated(pdfView: PdfView) {
         pdfView.clipToPadding = false
-        pdfView.verticalAlignment = PdfView.VERTICAL_ALIGNMENT_TOP
+        centering = ShortDocumentCentering(pdfView).also(pdfView.viewTreeObserver::addOnPreDrawListener)
         pageView = pdfView
         searchBar = requireView().findViewById<View>(androidx.pdf.R.id.searchViewContainer).parent as View
         searchBarPadding = searchBar?.paddingBottom ?: 0
@@ -96,9 +123,17 @@ class ReaderFragment : PdfViewerFragment() {
         pdfView.addOnFirstContentLoadListener { if (isAdded) host.onFirstPageReady() }
     }
 
-    @SuppressLint("RestrictedApi")
     override fun onLoadDocumentSuccess(document: PdfDocument) {
+        centerWhenShort(document)
         host.onDocumentLoaded(document.pageCount, document.isFeatureSupported(PdfFeature.SEARCH))
+    }
+
+    private fun centerWhenShort(document: PdfDocument) {
+        val lastPage = document.pageCount - 1
+        viewLifecycleOwner.lifecycleScope.launch {
+            val height = runCatching { document.getPageInfo(lastPage).height }.getOrNull() ?: return@launch
+            centering?.setLastPage(lastPage, height)
+        }
     }
 
     override fun onLoadDocumentError(error: Throwable) {

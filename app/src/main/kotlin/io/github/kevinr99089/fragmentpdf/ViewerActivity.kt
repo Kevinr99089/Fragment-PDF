@@ -25,6 +25,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.doOnNextLayout
+import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.core.view.marginBottom
 import androidx.core.view.updateLayoutParams
@@ -267,11 +268,13 @@ class ViewerActivity : AppCompatActivity(), ReaderFragment.Host {
     }
 
     private fun slide(view: View, translation: Int) {
+        if (translation == 0) view.isInvisible = false
         view.animate()
             .translationY(translation.toFloat())
             .setDuration(CONTROLS_ANIMATION_MS)
             .setInterpolator(CONTROLS_INTERPOLATOR)
             .setUpdateListener { glassSurfaces.forEach(View::invalidate) }
+            .withEndAction { view.isInvisible = translation != 0 }
     }
 
     private fun keepContentClearOfSystemBars() {

@@ -1,0 +1,224 @@
+package io.github.kevinr99089.fragmentpdf
+
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.PointF
+import android.os.SystemClock
+import android.util.Log
+import android.view.MotionEvent
+import android.widget.TextView
+import androidx.pdf.EditablePdfDocument
+import androidx.pdf.PdfDocument
+import androidx.pdf.PdfPoint
+import androidx.pdf.SandboxedPdfLoader
+import androidx.pdf.selection.Selection
+import androidx.pdf.view.PdfView
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import io.github.kevinr99089.fragmentpdf.selection.SmoothSelectionLoader
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.system.measureTimeMillis
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class ViewerOnDeviceTest {
+
+    private val context = ApplicationProvider.getApplicationContext<Context>()
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+
+    @Test
+    fun selectsTheSameTextAsTheLibraryButFaster() = runBlocking {
+        val original = SandboxedPdfLoader(context, Dispatchers.IO).openDocument(TestPdfProvider.URI)
+        val smooth = SmoothSelectionLoader(context, SandboxedPdfLoader(context, Dispatchers.IO))
+            .openDocument(TestPdfProvider.URI)
+        assertTrue(original is EditablePdfDocument)
+        smooth.select(1)
+        delay(3_000)
+
+        val expected = (1..STEPS).map { original.select(it) }
+        val actual = (1..STEPS).map { smooth.select(it) }
+        assertEquals(expected, actual)
+
+        val originalTime = measureTimeMillis { repeat(STEPS) { original.select(it + 1) } } / STEPS
+        val smoothTime = measureTimeMillis { repeat(STEPS) { smooth.select(it + 1) } } / STEPS
+        val originalUpdates = original.countUpdatesWhileMoving()
+        val smoothUpdates = smooth.countUpdatesWhileMoving()
+        report("one selection: library $originalTime ms, smooth $smoothTime ms")
+        report("updates during a 2 s drag: library $originalUpdates, smooth $smoothUpdates")
+        original.close()
+        smooth.close()
+        assertTrue("$smoothTime ms instead of $originalTime ms", smoothTime < originalTime)
+        assertTrue("$smoothUpdates updates instead of $originalUpdates", smoothUpdates > originalUpdates)
+        assertTrue("Only $smoothUpdates updates", smoothUpdates > 20)
+    }
+
+    @Test
+    fun selectionFollowsTheFinger() {
+        val intent = Intent(context, ViewerActivity::class.java)
+            .setAction(Intent.ACTION_VIEW)
+            .setDataAndType(TestPdfProvider.URI, PDF_MIME_TYPE)
+        ActivityScenario.launch<ViewerActivity>(intent).use { scenario ->
+            lateinit var view: PdfView
+            val updates = AtomicInteger()
+            scenario.onActivity {
+                view = it.findViewById(androidx.pdf.R.id.pdfView)
+                view.addOnSelectionChangedListener(object : PdfView.OnSelectionChangedListener {
+                    override fun onSelectionChanged(newSelection: Selection?) {
+                        updates.incrementAndGet()
+                    }
+                })
+            }
+            waitUntil("document") { onMain { view.visiblePagesCount > 0 && view.height > 0 } }
+            SystemClock.sleep(3_000)
+            takeScreenshot("start.png")
+            assertCentered(view, "at startup")
+            val origin = IntArray(2).also { location -> onMain { view.getLocationOnScreen(location) } }
+            val word = onMain { requireNotNull(view.pdfToViewPoint(PdfPoint(0, 300f, 200f))) }
+            word.offset(origin[0].toFloat(), origin[1].toFloat())
+            press(word)
+            waitUntil("first selection") { onMain { view.currentSelection != null } }
+            SystemClock.sleep(3_000)
+
+            val end = onMain {
+                val bounds = requireNotNull(view.currentSelection).bounds.last()
+                requireNotNull(view.pdfToViewPoint(PdfPoint(bounds.pageNum, bounds.right, bounds.bottom)))
+            }
+            val density = context.resources.displayMetrics.density
+            val handle = PointF(end.x + origin[0] + 6 * density, end.y + origin[1] + 6 * density)
+            val before = updates.get()
+            drag(handle, PointF(handle.x + 60 * density, handle.y + 60 * density))
+            val duringDrag = updates.get() - before
+            SystemClock.sleep(1_000)
+            val length = onMain { requireNotNull(view.currentSelection).bounds.size }
+            report("on screen: $duringDrag updates during a 2 s drag, $length areas selected")
+            takeScreenshot("selection.png")
+            onMain { view.clearCurrentSelection() }
+            val middle = PointF(view.width / 2f, view.height * 0.35f)
+            drag(middle, PointF(middle.x, middle.y + 150 * density))
+            SystemClock.sleep(1_000)
+            assertCentered(view, "after pulling the page down")
+            assertTrue("Only $duringDrag updates", duringDrag > 10)
+            assertTrue("Only $length areas", length > 3)
+        }
+    }
+
+    @Test
+    fun explainsThatAnInvalidFileCannotBeOpened() {
+        val intent = Intent(context, ViewerActivity::class.java)
+            .setAction(Intent.ACTION_VIEW)
+            .setDataAndType(TestPdfProvider.BROKEN_URI, PDF_MIME_TYPE)
+        ActivityScenario.launch<ViewerActivity>(intent).use { scenario ->
+            lateinit var message: TextView
+            scenario.onActivity { message = it.findViewById(androidx.pdf.viewer.fragment.R.id.errorTextView) }
+            waitUntil("error message") { onMain { message.isShown } }
+            SystemClock.sleep(1_000)
+            takeScreenshot("invalid.png")
+            report("invalid file: ${onMain { message.text }}")
+        }
+    }
+
+    private fun assertCentered(view: PdfView, moment: String) {
+        val (above, below) = onMain {
+            val start = requireNotNull(view.pdfToViewPoint(PdfPoint(0, 0f, 0f)))
+            val end = requireNotNull(view.pdfToViewPoint(PdfPoint(1, 0f, TestPdfProvider.PAGE_HEIGHT.toFloat())))
+            start.y - view.paddingTop to view.height - view.paddingBottom - end.y
+        }
+        report("$moment: $above px above, $below px below")
+        assertTrue("$above px above $moment", above > 0)
+        assertEquals(moment, above, below, 3f)
+    }
+
+    private fun takeScreenshot(name: String) {
+        val image = instrumentation.uiAutomation.takeScreenshot() ?: return
+        context.openFileOutput(name, Context.MODE_PRIVATE).use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    private suspend fun PdfDocument.select(step: Int): List<Any?> {
+        val end = PointF(100f + step * 200f, 60f + step * 60f)
+        val selection = getSelectionBounds(0, PointF(60f, 40f), end)
+        return selection?.selectedContents.orEmpty().flatMap { it.bounds }
+    }
+
+    private suspend fun PdfDocument.countUpdatesWhileMoving(): Int {
+        val updates = AtomicInteger()
+        val scope = CoroutineScope(Dispatchers.Default)
+        var job: Job? = null
+        repeat(250) { move ->
+            val previous = job
+            job = scope.launch {
+                previous?.cancelAndJoin()
+                getSelectionBounds(0, PointF(60f, 40f), PointF(100f + move * 8f, 60f + move * 2f)) ?: return@launch
+                updates.incrementAndGet()
+            }
+            delay(8)
+        }
+        val duringDrag = updates.get()
+        job?.join()
+        return duringDrag
+    }
+
+    private fun press(point: PointF) {
+        val start = SystemClock.uptimeMillis()
+        touch(MotionEvent.ACTION_DOWN, start, point)
+        SystemClock.sleep(900)
+        touch(MotionEvent.ACTION_UP, start, point)
+    }
+
+    private fun drag(from: PointF, to: PointF) {
+        val start = SystemClock.uptimeMillis()
+        touch(MotionEvent.ACTION_DOWN, start, from)
+        while (true) {
+            val progress = (SystemClock.uptimeMillis() - start) / 2_000f
+            if (progress >= 1f) break
+            touch(
+                MotionEvent.ACTION_MOVE,
+                start,
+                PointF(from.x + (to.x - from.x) * progress, from.y + (to.y - from.y) * progress),
+            )
+            SystemClock.sleep(8)
+        }
+        touch(MotionEvent.ACTION_UP, start, to)
+    }
+
+    private fun touch(action: Int, start: Long, point: PointF) {
+        val event = MotionEvent.obtain(start, SystemClock.uptimeMillis(), action, point.x, point.y, 0)
+        event.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+        instrumentation.uiAutomation.injectInputEvent(event, false)
+        event.recycle()
+    }
+
+    private fun <T> onMain(block: () -> T): T {
+        var result: Result<T>? = null
+        instrumentation.runOnMainSync { result = runCatching(block) }
+        return requireNotNull(result).getOrThrow()
+    }
+
+    private fun waitUntil(expectation: String, condition: () -> Boolean) {
+        val deadline = SystemClock.uptimeMillis() + 20_000
+        while (!condition()) {
+            check(SystemClock.uptimeMillis() < deadline) { "Timed out waiting for: $expectation" }
+            SystemClock.sleep(50)
+        }
+    }
+
+    private fun report(message: String) {
+        Log.i("FragmentPdfTest", message)
+    }
+
+    private companion object {
+        const val STEPS = 10
+    }
+}

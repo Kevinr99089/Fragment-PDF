@@ -128,17 +128,20 @@ class ViewerActivityTest {
     }
 
     @Test
-    fun `single page stays between the bars`() {
+    fun `single page stays centered between the bars`() {
         FakePdfEngine(pageCount = 1).install(context)
         launch { activity ->
             waitForDocument(activity)
             activity.pdfView.zoom = 0.2f
             for (direction in listOf(-1, 1)) {
                 activity.drag(direction)
+                activity.drawFrame()
                 val start = requireNotNull(activity.pdfView.pdfToViewPoint(PdfPoint(pageNum = 0, x = 0f, y = 0f)))
                 val end = requireNotNull(activity.pdfView.pdfToViewPoint(PdfPoint(pageNum = 0, x = 0f, y = 842f)))
-                assertEquals(activity.topBar.height.toFloat(), start.y, 1f)
-                assertTrue("Page ends at ${end.y}", end.y <= activity.pdfView.height - activity.navigationBar.height)
+                val spaceAbove = start.y - activity.topBar.height
+                val spaceBelow = activity.pdfView.height - activity.navigationBar.height - end.y
+                assertTrue("$spaceAbove px above the page", spaceAbove > 0)
+                assertEquals(spaceAbove, spaceBelow, 2f)
             }
         }
     }
@@ -303,6 +306,10 @@ class ViewerActivityTest {
 
     private fun ViewerActivity.isSystemBarVisible(type: Int): Boolean =
         requireNotNull(ViewCompat.getRootWindowInsets(window.decorView)).isVisible(type)
+
+    private fun ViewerActivity.drawFrame() {
+        pdfView.viewTreeObserver.dispatchOnPreDraw()
+    }
 
     private fun ViewerActivity.drawOnce() {
         val view = window.decorView

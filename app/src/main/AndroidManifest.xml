@@ -32,5 +32,11 @@
                     android:scheme="content" />
             </intent-filter>
         </activity>
+
+        <service
+            android:name=".selection.TextEngineService"
+            android:exported="false"
+            android:isolatedProcess="true"
+            tools:ignore="NewApi" />
     </application>
 </manifest>
