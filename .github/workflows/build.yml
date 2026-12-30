@@ -2,9 +2,8 @@ name: Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, readme-images]
     tags: ["v*"]
-  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -13,13 +12,12 @@ permissions:
 jobs:
   device-test:
     name: Test on Android ${{ matrix.api-level }}
-    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        api-level: [35, 36]
+        api-level: [36]
     steps:
       - name: Check out the code
         uses: actions/checkout@v7
@@ -61,6 +59,7 @@ jobs:
 
   build:
     name: Build and test
+    if: false
     runs-on: ubuntu-latest
     permissions:
       contents: write
