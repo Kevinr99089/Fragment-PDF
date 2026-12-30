@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">חיפוש בקובץ</string>
+    <string name="action_share">שיתוף</string>
+    <string name="action_open_with">פתיחה באמצעות…</string>
+    <string name="action_save_copy">שמירת עותק</string>
+    <string name="action_print">הדפסה</string>
+    <string name="action_close">סגירה</string>
+    <string name="message_saved">העותק נשמר</string>
+    <string name="error_save">לא ניתן היה לשמור את העותק</string>
+    <string name="error_share">לא ניתן לשתף את הקובץ מכאן</string>
+    <string name="error_print_protected">לא ניתן להדפיס קובצי PDF שמוגנים בסיסמה</string>
+    <string name="error_no_app">אין אפליקציה שיכולה לבצע את הפעולה</string>
+</resources>

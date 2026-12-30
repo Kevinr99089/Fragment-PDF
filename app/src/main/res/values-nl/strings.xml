@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">Zoeken in bestand</string>
+    <string name="action_share">Delen</string>
+    <string name="action_open_with">Openen met…</string>
+    <string name="action_save_copy">Kopie opslaan</string>
+    <string name="action_print">Afdrukken</string>
+    <string name="action_close">Sluiten</string>
+    <string name="message_saved">Kopie opgeslagen</string>
+    <string name="error_save">De kopie kan niet worden opgeslagen</string>
+    <string name="error_share">Dit bestand kan hier niet worden gedeeld</string>
+    <string name="error_print_protected">Pdf’s met een wachtwoord kunnen niet worden afgedrukt</string>
+    <string name="error_no_app">Geen app gevonden die dit kan</string>
+</resources>

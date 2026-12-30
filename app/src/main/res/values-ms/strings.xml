@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">Cari dalam fail</string>
+    <string name="action_share">Kongsi</string>
+    <string name="action_open_with">Buka dengan…</string>
+    <string name="action_save_copy">Simpan salinan</string>
+    <string name="action_print">Cetak</string>
+    <string name="action_close">Tutup</string>
+    <string name="message_saved">Salinan disimpan</string>
+    <string name="error_save">Salinan tidak dapat disimpan</string>
+    <string name="error_share">Fail ini tidak dapat dikongsi dari sini</string>
+    <string name="error_print_protected">PDF yang dilindungi kata laluan tidak dapat dicetak</string>
+    <string name="error_no_app">Tiada apl yang boleh melakukan ini</string>
+</resources>

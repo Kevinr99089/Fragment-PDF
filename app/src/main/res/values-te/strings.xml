@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">ఫైల్‌లో కనుగొనండి</string>
+    <string name="action_share">షేర్ చేయండి</string>
+    <string name="action_open_with">దీనితో తెరవండి…</string>
+    <string name="action_save_copy">కాపీని సేవ్ చేయండి</string>
+    <string name="action_print">ప్రింట్ చేయండి</string>
+    <string name="action_close">మూసివేయండి</string>
+    <string name="message_saved">కాపీ సేవ్ చేయబడింది</string>
+    <string name="error_save">కాపీని సేవ్ చేయడం సాధ్యం కాలేదు</string>
+    <string name="error_share">ఈ ఫైల్‌ను ఇక్కడి నుండి షేర్ చేయడం సాధ్యం కాదు</string>
+    <string name="error_print_protected">పాస్‌వర్డ్‌తో రక్షించబడిన PDFలను ప్రింట్ చేయడం సాధ్యం కాదు</string>
+    <string name="error_no_app">దీన్ని చేయగల యాప్ ఏదీ లేదు</string>
+</resources>

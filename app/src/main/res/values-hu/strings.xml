@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">Keresés a fájlban</string>
+    <string name="action_share">Megosztás</string>
+    <string name="action_open_with">Megnyitás ezzel…</string>
+    <string name="action_save_copy">Másolat mentése</string>
+    <string name="action_print">Nyomtatás</string>
+    <string name="action_close">Bezárás</string>
+    <string name="message_saved">Másolat elmentve</string>
+    <string name="error_save">Nem sikerült menteni a másolatot</string>
+    <string name="error_share">Ez a fájl innen nem osztható meg</string>
+    <string name="error_print_protected">A jelszóval védett PDF-ek nem nyomtathatók ki</string>
+    <string name="error_no_app">Egyetlen alkalmazás sem tudja ezt elvégezni</string>
+</resources>

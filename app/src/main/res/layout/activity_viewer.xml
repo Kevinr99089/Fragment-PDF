@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <FrameLayout
+        android:id="@+id/content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <io.github.kevinr99089.fragmentpdf.GlassSourceLayout
+            android:id="@+id/glass_source"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@android:color/black">
+
+            <androidx.fragment.app.FragmentContainerView
+                android:id="@+id/reader"
+                android:name="io.github.kevinr99089.fragmentpdf.ReaderFragment"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <FrameLayout
+                android:id="@+id/loading"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@android:color/black">
+
+                <com.google.android.material.progressindicator.CircularProgressIndicator
+                    android:id="@+id/spinner"
+                    style="@style/Widget.Material3.CircularProgressIndicator"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:indeterminate="true" />
+            </FrameLayout>
+        </io.github.kevinr99089.fragmentpdf.GlassSourceLayout>
+
+        <io.github.kevinr99089.fragmentpdf.GlassLayout
+            android:id="@+id/top_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:glassTint="@color/glass_bar">
+
+            <LinearLayout
+                android:id="@+id/top_bar_content"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/top_bar_height"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="8dp"
+                android:paddingEnd="16dp">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/action_close"
+                    style="@style/Widget.Material3Expressive.Button.IconButton.Tonal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/action_close"
+                    android:tooltipText="@string/action_close"
+                    app:backgroundTint="@color/glass_button"
+                    app:icon="@drawable/ic_back" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/file_name"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="middle"
+                        android:singleLine="true"
+                        android:textAlignment="viewStart"
+                        android:textAppearance="?attr/textAppearanceTitleMediumEmphasized"
+                        android:textColor="?attr/colorOnSurface" />
+
+                    <TextView
+                        android:id="@+id/file_size"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:singleLine="true"
+                        android:textAlignment="viewStart"
+                        android:textAppearance="?attr/textAppearanceBodySmall"
+                        android:textColor="?attr/colorOnSurface"
+                        android:visibility="gone" />
+                </LinearLayout>
+            </LinearLayout>
+        </io.github.kevinr99089.fragmentpdf.GlassLayout>
+
+        <io.github.kevinr99089.fragmentpdf.GlassLayout
+            android:id="@+id/navigation_bar"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_gravity="bottom"
+            app:glassTint="@color/glass_bar" />
+
+        <LinearLayout
+            android:id="@+id/actions"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|center_horizontal"
+            android:clipToPadding="false"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="@dimen/actions_margin">
+
+            <io.github.kevinr99089.fragmentpdf.GlassLayout
+                android:id="@+id/toolbar_glass"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:glassCornerRadius="32dp"
+                app:glassTint="@color/glass_toolbar">
+
+                <com.google.android.material.floatingtoolbar.FloatingToolbarLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:elevation="0dp"
+                    app:backgroundTint="@android:color/transparent"
+                    app:marginBottomSystemWindowInsets="false"
+                    app:marginLeftSystemWindowInsets="false"
+                    app:marginRightSystemWindowInsets="false">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/action_share"
+                            style="@style/Widget.Material3.FloatingToolbar.IconButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:contentDescription="@string/action_share"
+                            android:tooltipText="@string/action_share"
+                            app:backgroundTint="@android:color/transparent"
+                            app:icon="@drawable/ic_share"
+                            app:iconTint="?attr/colorOnSurface" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/action_save_copy"
+                            style="@style/Widget.Material3.FloatingToolbar.IconButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:contentDescription="@string/action_save_copy"
+                            android:tooltipText="@string/action_save_copy"
+                            app:backgroundTint="@android:color/transparent"
+                            app:icon="@drawable/ic_save"
+                            app:iconTint="?attr/colorOnSurface" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/action_print"
+                            style="@style/Widget.Material3.FloatingToolbar.IconButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:contentDescription="@string/action_print"
+                            android:tooltipText="@string/action_print"
+                            app:backgroundTint="@android:color/transparent"
+                            app:icon="@drawable/ic_print"
+                            app:iconTint="?attr/colorOnSurface" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/action_open_with"
+                            style="@style/Widget.Material3.FloatingToolbar.IconButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:contentDescription="@string/action_open_with"
+                            android:tooltipText="@string/action_open_with"
+                            app:backgroundTint="@android:color/transparent"
+                            app:icon="@drawable/ic_open_with"
+                            app:iconTint="?attr/colorOnSurface" />
+                    </LinearLayout>
+                </com.google.android.material.floatingtoolbar.FloatingToolbarLayout>
+            </io.github.kevinr99089.fragmentpdf.GlassLayout>
+
+            <io.github.kevinr99089.fragmentpdf.GlassLayout
+                android:id="@+id/search_glass"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                app:glassCornerRadius="16dp"
+                app:glassTint="@color/glass_accent">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/action_search"
+                    style="@style/Widget.Material3.FloatingToolbar.IconButton"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:contentDescription="@string/action_search"
+                    android:insetLeft="0dp"
+                    android:insetTop="0dp"
+                    android:insetRight="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:tooltipText="@string/action_search"
+                    app:backgroundTint="@android:color/transparent"
+                    app:icon="@drawable/ic_search"
+                    app:iconTint="?attr/colorOnPrimaryContainer" />
+            </io.github.kevinr99089.fragmentpdf.GlassLayout>
+        </LinearLayout>
+    </FrameLayout>
+</FrameLayout>

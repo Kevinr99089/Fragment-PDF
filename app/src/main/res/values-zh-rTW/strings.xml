@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">在檔案中尋找</string>
+    <string name="action_share">分享</string>
+    <string name="action_open_with">選擇開啟方式…</string>
+    <string name="action_save_copy">儲存副本</string>
+    <string name="action_print">列印</string>
+    <string name="action_close">關閉</string>
+    <string name="message_saved">已儲存副本</string>
+    <string name="error_save">無法儲存副本</string>
+    <string name="error_share">無法從這裡分享這個檔案</string>
+    <string name="error_print_protected">無法列印受密碼保護的 PDF</string>
+    <string name="error_no_app">沒有應用程式可以執行這項操作</string>
+</resources>

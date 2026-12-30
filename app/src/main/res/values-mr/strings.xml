@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">फाइलमध्ये शोधा</string>
+    <string name="action_share">शेअर करा</string>
+    <string name="action_open_with">यासह उघडा…</string>
+    <string name="action_save_copy">एक प्रत सेव्ह करा</string>
+    <string name="action_print">प्रिंट करा</string>
+    <string name="action_close">बंद करा</string>
+    <string name="message_saved">प्रत सेव्ह केली</string>
+    <string name="error_save">प्रत सेव्ह करता आली नाही</string>
+    <string name="error_share">ही फाइल येथून शेअर करता येत नाही</string>
+    <string name="error_print_protected">पासवर्डने संरक्षित PDF प्रिंट करता येत नाहीत</string>
+    <string name="error_no_app">कोणतेही अ‍ॅप हे करू शकत नाही</string>
+</resources>

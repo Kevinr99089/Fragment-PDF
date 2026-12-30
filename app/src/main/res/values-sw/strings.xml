@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">Tafuta kwenye faili</string>
+    <string name="action_share">Shiriki</string>
+    <string name="action_open_with">Fungua kwa…</string>
+    <string name="action_save_copy">Hifadhi nakala</string>
+    <string name="action_print">Chapisha</string>
+    <string name="action_close">Funga</string>
+    <string name="message_saved">Nakala imehifadhiwa</string>
+    <string name="error_save">Imeshindwa kuhifadhi nakala</string>
+    <string name="error_share">Faili hii haiwezi kushirikiwa kutoka hapa</string>
+    <string name="error_print_protected">PDF zilizolindwa kwa nenosiri haziwezi kuchapishwa</string>
+    <string name="error_no_app">Hakuna programu inayoweza kufanya hivi</string>
+</resources>

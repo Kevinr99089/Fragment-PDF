@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">Soek in lêer</string>
+    <string name="action_share">Deel</string>
+    <string name="action_open_with">Maak oop met…</string>
+    <string name="action_save_copy">Stoor ’n kopie</string>
+    <string name="action_print">Druk</string>
+    <string name="action_close">Maak toe</string>
+    <string name="message_saved">Kopie is gestoor</string>
+    <string name="error_save">Kon nie die kopie stoor nie</string>
+    <string name="error_share">Hierdie lêer kan nie van hier af gedeel word nie</string>
+    <string name="error_print_protected">PDF’s met ’n wagwoord kan nie gedruk word nie</string>
+    <string name="error_no_app">Geen app kan dit doen nie</string>
+</resources>

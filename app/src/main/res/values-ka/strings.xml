@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">ფაილში ძიება</string>
+    <string name="action_share">გაზიარება</string>
+    <string name="action_open_with">გახსნა აპით…</string>
+    <string name="action_save_copy">ასლის შენახვა</string>
+    <string name="action_print">ბეჭდვა</string>
+    <string name="action_close">დახურვა</string>
+    <string name="message_saved">ასლი შენახულია</string>
+    <string name="error_save">ასლის შენახვა ვერ მოხერხდა</string>
+    <string name="error_share">ამ ფაილის აქედან გაზიარება შეუძლებელია</string>
+    <string name="error_print_protected">პაროლით დაცული PDF-ების დაბეჭდვა შეუძლებელია</string>
+    <string name="error_no_app">ამის გაკეთება არცერთ აპს არ შეუძლია</string>
+</resources>

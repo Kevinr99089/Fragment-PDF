@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">Meklēt failā</string>
+    <string name="action_share">Kopīgot</string>
+    <string name="action_open_with">Atvērt ar…</string>
+    <string name="action_save_copy">Saglabāt kopiju</string>
+    <string name="action_print">Drukāt</string>
+    <string name="action_close">Aizvērt</string>
+    <string name="message_saved">Kopija saglabāta</string>
+    <string name="error_save">Kopiju neizdevās saglabāt</string>
+    <string name="error_share">Šo failu nevar kopīgot no šejienes</string>
+    <string name="error_print_protected">Ar paroli aizsargātus PDF failus nevar izdrukāt</string>
+    <string name="error_no_app">Neviena lietotne to nevar izdarīt</string>
+</resources>

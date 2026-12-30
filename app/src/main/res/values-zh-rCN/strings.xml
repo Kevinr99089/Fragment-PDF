@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">在文件中查找</string>
+    <string name="action_share">分享</string>
+    <string name="action_open_with">打开方式…</string>
+    <string name="action_save_copy">保存副本</string>
+    <string name="action_print">打印</string>
+    <string name="action_close">关闭</string>
+    <string name="message_saved">副本已保存</string>
+    <string name="error_save">无法保存副本</string>
+    <string name="error_share">无法从此处分享该文件</string>
+    <string name="error_print_protected">无法打印受密码保护的 PDF</string>
+    <string name="error_no_app">没有应用可以执行此操作</string>
+</resources>

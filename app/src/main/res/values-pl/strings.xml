@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">Szukaj w pliku</string>
+    <string name="action_share">Udostępnij</string>
+    <string name="action_open_with">Otwórz w…</string>
+    <string name="action_save_copy">Zapisz kopię</string>
+    <string name="action_print">Drukuj</string>
+    <string name="action_close">Zamknij</string>
+    <string name="message_saved">Zapisano kopię</string>
+    <string name="error_save">Nie udało się zapisać kopii</string>
+    <string name="error_share">Nie można stąd udostępnić tego pliku</string>
+    <string name="error_print_protected">Nie można drukować plików PDF chronionych hasłem</string>
+    <string name="error_no_app">Żadna aplikacja nie może tego zrobić</string>
+</resources>

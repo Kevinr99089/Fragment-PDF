@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">Најди во датотеката</string>
+    <string name="action_share">Сподели</string>
+    <string name="action_open_with">Отвори со…</string>
+    <string name="action_save_copy">Зачувај копија</string>
+    <string name="action_print">Печати</string>
+    <string name="action_close">Затвори</string>
+    <string name="message_saved">Копијата е зачувана</string>
+    <string name="error_save">Копијата не може да се зачува</string>
+    <string name="error_share">Датотекава не може да се сподели оттука</string>
+    <string name="error_print_protected">PDF-датотеките заштитени со лозинка не може да се печатат</string>
+    <string name="error_no_app">Ниедна апликација не може да го направи ова</string>
+</resources>

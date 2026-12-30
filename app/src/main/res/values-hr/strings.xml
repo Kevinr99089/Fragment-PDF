@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">Traži u datoteci</string>
+    <string name="action_share">Podijeli</string>
+    <string name="action_open_with">Otvori pomoću…</string>
+    <string name="action_save_copy">Spremi kopiju</string>
+    <string name="action_print">Ispiši</string>
+    <string name="action_close">Zatvori</string>
+    <string name="message_saved">Kopija je spremljena</string>
+    <string name="error_save">Kopiju nije moguće spremiti</string>
+    <string name="error_share">Ovu datoteku nije moguće podijeliti odavde</string>
+    <string name="error_print_protected">PDF-ove zaštićene zaporkom nije moguće ispisati</string>
+    <string name="error_no_app">Nijedna aplikacija ne može to učiniti</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">Fayldan topish</string>
+    <string name="action_share">Ulashish</string>
+    <string name="action_open_with">Quyidagi bilan ochish…</string>
+    <string name="action_save_copy">Nusxasini saqlash</string>
+    <string name="action_print">Chop etish</string>
+    <string name="action_close">Yopish</string>
+    <string name="message_saved">Nusxa saqlandi</string>
+    <string name="error_save">Nusxani saqlab bo‘lmadi</string>
+    <string name="error_share">Bu faylni shu yerdan ulashib bo‘lmaydi</string>
+    <string name="error_print_protected">Parol bilan himoyalangan PDF fayllarni chop etib bo‘lmaydi</string>
+    <string name="error_no_app">Buni bajara oladigan ilova yo‘q</string>
+</resources>

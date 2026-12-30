@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">Знайти у файлі</string>
+    <string name="action_share">Поділитися</string>
+    <string name="action_open_with">Відкрити за допомогою…</string>
+    <string name="action_save_copy">Зберегти копію</string>
+    <string name="action_print">Друк</string>
+    <string name="action_close">Закрити</string>
+    <string name="message_saved">Копію збережено</string>
+    <string name="error_save">Не вдалося зберегти копію</string>
+    <string name="error_share">Цим файлом не можна поділитися звідси</string>
+    <string name="error_print_protected">Не можна надрукувати PDF, захищений паролем</string>
+    <string name="error_no_app">Немає застосунку для цієї дії</string>
+</resources>

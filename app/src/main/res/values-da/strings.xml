@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">Søg i filen</string>
+    <string name="action_share">Del</string>
+    <string name="action_open_with">Åbn med…</string>
+    <string name="action_save_copy">Gem en kopi</string>
+    <string name="action_print">Udskriv</string>
+    <string name="action_close">Luk</string>
+    <string name="message_saved">Kopien er gemt</string>
+    <string name="error_save">Kopien kunne ikke gemmes</string>
+    <string name="error_share">Filen kan ikke deles herfra</string>
+    <string name="error_print_protected">PDF-filer med adgangskode kan ikke udskrives</string>
+    <string name="error_no_app">Ingen app kan gøre dette</string>
+</resources>

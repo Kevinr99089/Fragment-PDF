@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">البحث في الملف</string>
+    <string name="action_share">مشاركة</string>
+    <string name="action_open_with">فتح باستخدام…</string>
+    <string name="action_save_copy">حفظ نسخة</string>
+    <string name="action_print">طباعة</string>
+    <string name="action_close">إغلاق</string>
+    <string name="message_saved">تم حفظ النسخة</string>
+    <string name="error_save">تعذّر حفظ النسخة</string>
+    <string name="error_share">لا يمكن مشاركة هذا الملف من هنا</string>
+    <string name="error_print_protected">لا يمكن طباعة ملفات PDF المحمية بكلمة مرور</string>
+    <string name="error_no_app">لا يوجد تطبيق يمكنه تنفيذ ذلك</string>
+</resources>
