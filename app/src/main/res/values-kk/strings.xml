@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">Файлдан іздеу</string>
+    <string name="action_share">Бөлісу</string>
+    <string name="action_open_with">Басқа қолданбамен ашу…</string>
+    <string name="action_save_copy">Көшірмесін сақтау</string>
+    <string name="action_print">Басып шығару</string>
+    <string name="action_close">Жабу</string>
+    <string name="message_saved">Көшірме сақталды</string>
+    <string name="error_save">Көшірмені сақтау мүмкін болмады</string>
+    <string name="error_share">Бұл файлды осы жерден бөлісу мүмкін емес</string>
+    <string name="error_print_protected">Құпия сөзбен қорғалған PDF файлдарын басып шығару мүмкін емес</string>
+    <string name="error_no_app">Мұны орындай алатын қолданба жоқ</string>
+</resources>

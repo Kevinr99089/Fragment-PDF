@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">Etsi tiedostosta</string>
+    <string name="action_share">Jaa</string>
+    <string name="action_open_with">Avaa sovelluksella…</string>
+    <string name="action_save_copy">Tallenna kopio</string>
+    <string name="action_print">Tulosta</string>
+    <string name="action_close">Sulje</string>
+    <string name="message_saved">Kopio tallennettu</string>
+    <string name="error_save">Kopiota ei voitu tallentaa</string>
+    <string name="error_share">Tätä tiedostoa ei voi jakaa täältä</string>
+    <string name="error_print_protected">Salasanalla suojattuja PDF-tiedostoja ei voi tulostaa</string>
+    <string name="error_no_app">Mikään sovellus ei voi tehdä tätä</string>
+</resources>

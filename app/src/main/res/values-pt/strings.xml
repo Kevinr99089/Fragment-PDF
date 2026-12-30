@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">Procurar no ficheiro</string>
+    <string name="action_share">Partilhar</string>
+    <string name="action_open_with">Abrir com…</string>
+    <string name="action_save_copy">Guardar uma cópia</string>
+    <string name="action_print">Imprimir</string>
+    <string name="action_close">Fechar</string>
+    <string name="message_saved">Cópia guardada</string>
+    <string name="error_save">Não foi possível guardar a cópia</string>
+    <string name="error_share">Não é possível partilhar este ficheiro a partir daqui</string>
+    <string name="error_print_protected">Não é possível imprimir PDFs protegidos por palavra-passe</string>
+    <string name="error_no_app">Nenhuma aplicação pode fazer isto</string>
+</resources>

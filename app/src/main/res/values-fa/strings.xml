@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">یافتن در فایل</string>
+    <string name="action_share">هم‌رسانی</string>
+    <string name="action_open_with">باز کردن با…</string>
+    <string name="action_save_copy">ذخیره یک کپی</string>
+    <string name="action_print">چاپ</string>
+    <string name="action_close">بستن</string>
+    <string name="message_saved">کپی ذخیره شد</string>
+    <string name="error_save">کپی ذخیره نشد</string>
+    <string name="error_share">نمی‌توان این فایل را از اینجا هم‌رسانی کرد</string>
+    <string name="error_print_protected">نمی‌توان فایل‌های PDF دارای گذرواژه را چاپ کرد</string>
+    <string name="error_no_app">هیچ برنامه‌ای نمی‌تواند این کار را انجام دهد</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">Ieškoti faile</string>
+    <string name="action_share">Bendrinti</string>
+    <string name="action_open_with">Atidaryti naudojant…</string>
+    <string name="action_save_copy">Išsaugoti kopiją</string>
+    <string name="action_print">Spausdinti</string>
+    <string name="action_close">Uždaryti</string>
+    <string name="message_saved">Kopija išsaugota</string>
+    <string name="error_save">Nepavyko išsaugoti kopijos</string>
+    <string name="error_share">Šio failo negalima bendrinti iš čia</string>
+    <string name="error_print_protected">Slaptažodžiu apsaugotų PDF failų negalima spausdinti</string>
+    <string name="error_no_app">Jokia programa negali to padaryti</string>
+</resources>

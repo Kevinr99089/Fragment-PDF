@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Lecteur Fragment PDF</string>
+    <string name="action_search">Find in file</string>
+    <string name="action_share">Share</string>
+    <string name="action_open_with">Open with…</string>
+    <string name="action_save_copy">Save a copy</string>
+    <string name="action_print">Print</string>
+    <string name="action_close">Close</string>
+    <string name="message_saved">Copy saved</string>
+    <string name="error_save">The copy couldn’t be saved</string>
+    <string name="error_share">This file can’t be shared from here</string>
+    <string name="error_print_protected">Password-protected PDFs can’t be printed</string>
+    <string name="error_no_app">No app can do this</string>
+</resources>

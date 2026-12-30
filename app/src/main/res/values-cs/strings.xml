@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">Hledat v souboru</string>
+    <string name="action_share">Sdílet</string>
+    <string name="action_open_with">Otevřít v…</string>
+    <string name="action_save_copy">Uložit kopii</string>
+    <string name="action_print">Tisk</string>
+    <string name="action_close">Zavřít</string>
+    <string name="message_saved">Kopie byla uložena</string>
+    <string name="error_save">Kopii se nepodařilo uložit</string>
+    <string name="error_share">Tento soubor odtud nelze sdílet</string>
+    <string name="error_print_protected">Soubory PDF chráněné heslem nelze vytisknout</string>
+    <string name="error_no_app">Tuto akci nemůže provést žádná aplikace</string>
+</resources>

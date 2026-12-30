@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">Пронађи у фајлу</string>
+    <string name="action_share">Дели</string>
+    <string name="action_open_with">Отвори помоћу…</string>
+    <string name="action_save_copy">Сачувај копију</string>
+    <string name="action_print">Штампај</string>
+    <string name="action_close">Затвори</string>
+    <string name="message_saved">Копија је сачувана</string>
+    <string name="error_save">Чување копије није успело</string>
+    <string name="error_share">Овај фајл не може да се дели одавде</string>
+    <string name="error_print_protected">PDF-ови заштићени лозинком не могу да се штампају</string>
+    <string name="error_no_app">Ниједна апликација не може то да уради</string>
+</resources>

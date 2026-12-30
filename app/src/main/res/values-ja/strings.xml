@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">ファイル内を検索</string>
+    <string name="action_share">共有</string>
+    <string name="action_open_with">アプリで開く…</string>
+    <string name="action_save_copy">コピーを保存</string>
+    <string name="action_print">印刷</string>
+    <string name="action_close">閉じる</string>
+    <string name="message_saved">コピーを保存しました</string>
+    <string name="error_save">コピーを保存できませんでした</string>
+    <string name="error_share">このファイルはここから共有できません</string>
+    <string name="error_print_protected">パスワードで保護された PDF は印刷できません</string>
+    <string name="error_no_app">この操作に対応するアプリがありません</string>
+</resources>

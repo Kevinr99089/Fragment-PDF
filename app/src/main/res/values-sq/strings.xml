@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">Gjej në skedar</string>
+    <string name="action_share">Ndaj</string>
+    <string name="action_open_with">Hap me…</string>
+    <string name="action_save_copy">Ruaj një kopje</string>
+    <string name="action_print">Printo</string>
+    <string name="action_close">Mbyll</string>
+    <string name="message_saved">Kopja u ruajt</string>
+    <string name="error_save">Kopja nuk mund të ruhej</string>
+    <string name="error_share">Ky skedar nuk mund të ndahet nga këtu</string>
+    <string name="error_print_protected">PDF-të e mbrojtura me fjalëkalim nuk mund të printohen</string>
+    <string name="error_no_app">Asnjë aplikacion nuk mund ta bëjë këtë</string>
+</resources>

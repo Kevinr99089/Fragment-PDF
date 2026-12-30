@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">Faylda axtar</string>
+    <string name="action_share">Paylaş</string>
+    <string name="action_open_with">Bununla aç…</string>
+    <string name="action_save_copy">Nüsxəni saxla</string>
+    <string name="action_print">Çap et</string>
+    <string name="action_close">Bağla</string>
+    <string name="message_saved">Nüsxə saxlanıldı</string>
+    <string name="error_save">Nüsxəni saxlamaq mümkün olmadı</string>
+    <string name="error_share">Bu faylı buradan paylaşmaq mümkün deyil</string>
+    <string name="error_print_protected">Parolla qorunan PDF-ləri çap etmək mümkün deyil</string>
+    <string name="error_no_app">Bunu edə biləcək tətbiq yoxdur</string>
+</resources>

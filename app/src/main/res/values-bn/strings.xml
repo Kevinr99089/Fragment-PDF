@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">ফাইলে খুঁজুন</string>
+    <string name="action_share">শেয়ার করুন</string>
+    <string name="action_open_with">এটি দিয়ে খুলুন…</string>
+    <string name="action_save_copy">একটি কপি সেভ করুন</string>
+    <string name="action_print">প্রিন্ট করুন</string>
+    <string name="action_close">বন্ধ করুন</string>
+    <string name="message_saved">কপি সেভ হয়েছে</string>
+    <string name="error_save">কপি সেভ করা যায়নি</string>
+    <string name="error_share">এই ফাইলটি এখান থেকে শেয়ার করা যাবে না</string>
+    <string name="error_print_protected">পাসওয়ার্ড দিয়ে সুরক্ষিত PDF প্রিন্ট করা যাবে না</string>
+    <string name="error_no_app">কোনও অ্যাপ এটি করতে পারে না</string>
+</resources>

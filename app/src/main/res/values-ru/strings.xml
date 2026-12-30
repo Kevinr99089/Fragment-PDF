@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">Найти в файле</string>
+    <string name="action_share">Поделиться</string>
+    <string name="action_open_with">Открыть с помощью…</string>
+    <string name="action_save_copy">Сохранить копию</string>
+    <string name="action_print">Печать</string>
+    <string name="action_close">Закрыть</string>
+    <string name="message_saved">Копия сохранена</string>
+    <string name="error_save">Не удалось сохранить копию</string>
+    <string name="error_share">Этим файлом нельзя поделиться отсюда</string>
+    <string name="error_print_protected">Нельзя распечатать PDF, защищённый паролем</string>
+    <string name="error_no_app">Нет приложения для этого действия</string>
+</resources>

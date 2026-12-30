@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">Søk i filen</string>
+    <string name="action_share">Del</string>
+    <string name="action_open_with">Åpne med…</string>
+    <string name="action_save_copy">Lagre en kopi</string>
+    <string name="action_print">Skriv ut</string>
+    <string name="action_close">Lukk</string>
+    <string name="message_saved">Kopien er lagret</string>
+    <string name="error_save">Kunne ikke lagre kopien</string>
+    <string name="error_share">Filen kan ikke deles herfra</string>
+    <string name="error_print_protected">Passordbeskyttede PDF-er kan ikke skrives ut</string>
+    <string name="error_no_app">Ingen app kan gjøre dette</string>
+</resources>

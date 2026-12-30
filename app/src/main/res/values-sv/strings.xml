@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">Sök i filen</string>
+    <string name="action_share">Dela</string>
+    <string name="action_open_with">Öppna med…</string>
+    <string name="action_save_copy">Spara en kopia</string>
+    <string name="action_print">Skriv ut</string>
+    <string name="action_close">Stäng</string>
+    <string name="message_saved">Kopian har sparats</string>
+    <string name="error_save">Det gick inte att spara kopian</string>
+    <string name="error_share">Filen kan inte delas härifrån</string>
+    <string name="error_print_protected">Lösenordsskyddade PDF-filer kan inte skrivas ut</string>
+    <string name="error_no_app">Ingen app kan göra detta</string>
+</resources>

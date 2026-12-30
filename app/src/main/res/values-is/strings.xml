@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">Leita í skrá</string>
+    <string name="action_share">Deila</string>
+    <string name="action_open_with">Opna með…</string>
+    <string name="action_save_copy">Vista afrit</string>
+    <string name="action_print">Prenta</string>
+    <string name="action_close">Loka</string>
+    <string name="message_saved">Afrit vistað</string>
+    <string name="error_save">Ekki tókst að vista afritið</string>
+    <string name="error_share">Ekki er hægt að deila þessari skrá héðan</string>
+    <string name="error_print_protected">Ekki er hægt að prenta PDF-skjöl sem eru varin með aðgangsorði</string>
+    <string name="error_no_app">Ekkert forrit getur gert þetta</string>
+</resources>

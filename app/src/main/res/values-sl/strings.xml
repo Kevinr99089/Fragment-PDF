@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">Najdi v datoteki</string>
+    <string name="action_share">Deli</string>
+    <string name="action_open_with">Odpri z…</string>
+    <string name="action_save_copy">Shrani kopijo</string>
+    <string name="action_print">Natisni</string>
+    <string name="action_close">Zapri</string>
+    <string name="message_saved">Kopija je shranjena</string>
+    <string name="error_save">Kopije ni bilo mogoče shraniti</string>
+    <string name="error_share">Te datoteke ni mogoče deliti od tukaj</string>
+    <string name="error_print_protected">Datotek PDF, zaščitenih z geslom, ni mogoče natisniti</string>
+    <string name="error_no_app">Tega ne more storiti nobena aplikacija</string>
+</resources>

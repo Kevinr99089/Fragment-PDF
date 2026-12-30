@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">Знайсці ў файле</string>
+    <string name="action_share">Абагуліць</string>
+    <string name="action_open_with">Адкрыць з дапамогай…</string>
+    <string name="action_save_copy">Захаваць копію</string>
+    <string name="action_print">Друк</string>
+    <string name="action_close">Закрыць</string>
+    <string name="message_saved">Копія захавана</string>
+    <string name="error_save">Не ўдалося захаваць копію</string>
+    <string name="error_share">Гэты файл нельга абагуліць адсюль</string>
+    <string name="error_print_protected">Нельга надрукаваць PDF, абаронены паролем</string>
+    <string name="error_no_app">Няма праграмы для гэтага дзеяння</string>
+</resources>

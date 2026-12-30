@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="top_bar_height">64dp</dimen>
+    <dimen name="glass_blur_radius">10dp</dimen>
+    <dimen name="actions_margin">16dp</dimen>
+    <dimen name="cursor_thickness">2dp</dimen>
+</resources>

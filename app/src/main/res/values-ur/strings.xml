@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">فائل میں تلاش کریں</string>
+    <string name="action_share">اشتراک کریں</string>
+    <string name="action_open_with">اس کے ساتھ کھولیں…</string>
+    <string name="action_save_copy">ایک کاپی محفوظ کریں</string>
+    <string name="action_print">پرنٹ کریں</string>
+    <string name="action_close">بند کریں</string>
+    <string name="message_saved">کاپی محفوظ ہو گئی</string>
+    <string name="error_save">کاپی محفوظ نہیں ہو سکی</string>
+    <string name="error_share">اس فائل کا یہاں سے اشتراک نہیں کیا جا سکتا</string>
+    <string name="error_print_protected">پاس ورڈ سے محفوظ PDF پرنٹ نہیں کی جا سکتیں</string>
+    <string name="error_no_app">کوئی ایپ یہ کام نہیں کر سکتی</string>
+</resources>

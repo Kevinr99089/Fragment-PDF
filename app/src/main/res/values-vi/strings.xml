@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">Tìm trong tệp</string>
+    <string name="action_share">Chia sẻ</string>
+    <string name="action_open_with">Mở bằng…</string>
+    <string name="action_save_copy">Lưu bản sao</string>
+    <string name="action_print">In</string>
+    <string name="action_close">Đóng</string>
+    <string name="message_saved">Đã lưu bản sao</string>
+    <string name="error_save">Không thể lưu bản sao</string>
+    <string name="error_share">Không thể chia sẻ tệp này từ đây</string>
+    <string name="error_print_protected">Không thể in tệp PDF được bảo vệ bằng mật khẩu</string>
+    <string name="error_no_app">Không có ứng dụng nào làm được việc này</string>
+</resources>

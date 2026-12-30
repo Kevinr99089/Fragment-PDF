@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">Գտնել ֆայլում</string>
+    <string name="action_share">Կիսվել</string>
+    <string name="action_open_with">Բացել հետևյալով…</string>
+    <string name="action_save_copy">Պահել պատճենը</string>
+    <string name="action_print">Տպել</string>
+    <string name="action_close">Փակել</string>
+    <string name="message_saved">Պատճենը պահվեց</string>
+    <string name="error_save">Չհաջողվեց պահել պատճենը</string>
+    <string name="error_share">Այս ֆայլով հնարավոր չէ կիսվել այստեղից</string>
+    <string name="error_print_protected">Գաղտնաբառով պաշտպանված PDF-ները հնարավոր չէ տպել</string>
+    <string name="error_no_app">Ոչ մի հավելված չի կարող դա անել</string>
+</resources>

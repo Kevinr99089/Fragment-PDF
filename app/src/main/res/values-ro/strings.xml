@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">Caută în fișier</string>
+    <string name="action_share">Distribuie</string>
+    <string name="action_open_with">Deschide cu…</string>
+    <string name="action_save_copy">Salvează o copie</string>
+    <string name="action_print">Printează</string>
+    <string name="action_close">Închide</string>
+    <string name="message_saved">Copia a fost salvată</string>
+    <string name="error_save">Copia nu a putut fi salvată</string>
+    <string name="error_share">Acest fișier nu poate fi distribuit de aici</string>
+    <string name="error_print_protected">PDF-urile protejate prin parolă nu pot fi printate</string>
+    <string name="error_no_app">Nicio aplicație nu poate face acest lucru</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">ค้นหาในไฟล์</string>
+    <string name="action_share">แชร์</string>
+    <string name="action_open_with">เปิดด้วย…</string>
+    <string name="action_save_copy">บันทึกสำเนา</string>
+    <string name="action_print">พิมพ์</string>
+    <string name="action_close">ปิด</string>
+    <string name="message_saved">บันทึกสำเนาแล้ว</string>
+    <string name="error_save">บันทึกสำเนาไม่ได้</string>
+    <string name="error_share">แชร์ไฟล์นี้จากที่นี่ไม่ได้</string>
+    <string name="error_print_protected">พิมพ์ PDF ที่มีรหัสผ่านป้องกันไม่ได้</string>
+    <string name="error_no_app">ไม่มีแอปที่ทำสิ่งนี้ได้</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">Cerca al fitxer</string>
+    <string name="action_share">Comparteix</string>
+    <string name="action_open_with">Obre amb…</string>
+    <string name="action_save_copy">Desa una còpia</string>
+    <string name="action_print">Imprimeix</string>
+    <string name="action_close">Tanca</string>
+    <string name="message_saved">S’ha desat la còpia</string>
+    <string name="error_save">No s’ha pogut desar la còpia</string>
+    <string name="error_share">No es pot compartir aquest fitxer des d’aquí</string>
+    <string name="error_print_protected">No es poden imprimir PDF protegits amb contrasenya</string>
+    <string name="error_no_app">Cap aplicació no pot fer això</string>
+</resources>

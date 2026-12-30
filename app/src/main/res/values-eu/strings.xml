@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">Bilatu fitxategian</string>
+    <string name="action_share">Partekatu</string>
+    <string name="action_open_with">Ireki honekin…</string>
+    <string name="action_save_copy">Gorde kopia bat</string>
+    <string name="action_print">Inprimatu</string>
+    <string name="action_close">Itxi</string>
+    <string name="message_saved">Gorde da kopia</string>
+    <string name="error_save">Ezin izan da gorde kopia</string>
+    <string name="error_share">Ezin da partekatu fitxategi hau hemendik</string>
+    <string name="error_print_protected">Ezin dira inprimatu pasahitzez babestutako PDFak</string>
+    <string name="error_no_app">Ez dago hori egin dezakeen aplikaziorik</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">Търсене във файла</string>
+    <string name="action_share">Споделяне</string>
+    <string name="action_open_with">Отваряне със…</string>
+    <string name="action_save_copy">Запазване на копие</string>
+    <string name="action_print">Отпечатване</string>
+    <string name="action_close">Затваряне</string>
+    <string name="message_saved">Копието е запазено</string>
+    <string name="error_save">Копието не можа да бъде запазено</string>
+    <string name="error_share">Този файл не може да бъде споделен оттук</string>
+    <string name="error_print_protected">PDF файлове, защитени с парола, не могат да бъдат отпечатани</string>
+    <string name="error_no_app">Няма приложение, което може да направи това</string>
+</resources>

@@ -1,0 +1,342 @@
+package io.github.kevinr99089.fragmentpdf
+
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.net.Uri
+import android.os.SystemClock
+import android.provider.Settings
+import android.view.MotionEvent
+import android.view.View
+import android.widget.TextView
+import androidx.core.content.IntentCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
+import androidx.core.view.marginBottom
+import androidx.lifecycle.Lifecycle
+import androidx.pdf.PdfPoint
+import androidx.pdf.view.PdfView
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
+import com.google.android.material.progressindicator.CircularProgressIndicator
+import java.io.File
+import java.time.Duration
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowLooper
+import org.robolectric.shadows.ThreeButtonPhone
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class ViewerActivityTest {
+
+    private val context = ApplicationProvider.getApplicationContext<Context>()
+    private val source = FakePdfProvider.uri("source.pdf")
+
+    @Before
+    fun setUp() {
+        ThreeButtonPhone.apply()
+        setAnimationScale(0f)
+        Robolectric.setupContentProvider(FakePdfProvider::class.java, FakePdfProvider.AUTHORITY)
+        File(context.cacheDir, "source.pdf").writeText("%PDF-1.4")
+        FakePdfEngine().install(context)
+    }
+
+    @Test
+    fun `shows the document and its name`() = launch { activity ->
+        waitForDocument(activity)
+        waitUntil("name") { activity.fileName.text == FakePdfProvider.FILE_NAME }
+        assertTrue(activity.action(R.id.search_glass).isVisible)
+        assertEquals(View.GONE, activity.errorMessage.visibility)
+    }
+
+    @Test
+    fun `covers the blank page until the first page is drawn`() {
+        val rendering = CountDownLatch(1)
+        FakePdfEngine(rendering = rendering).install(context)
+        launch { activity ->
+            waitForDocument(activity)
+            repeat(20) {
+                activity.drawOnce()
+                ShadowLooper.idleMainLooper(20, TimeUnit.MILLISECONDS)
+            }
+            assertTrue(activity.loading.isVisible)
+            assertEquals(1f, activity.loading.alpha)
+            val renderedAt = SystemClock.uptimeMillis()
+            rendering.countDown()
+            waitUntil("first page") {
+                activity.drawOnce()
+                !activity.loading.isVisible
+            }
+            assertTrue(SystemClock.uptimeMillis() - renderedAt < 5_000)
+        }
+    }
+
+    @Test
+    fun `spins with the accent color of the system palette`() {
+        setAnimationScale(1f)
+        launch { activity ->
+            assertTrue(activity.spinner.isIndeterminate)
+            assertEquals(activity.getColor(android.R.color.system_primary_dark), activity.spinner.indicatorColor.single())
+        }
+    }
+
+    @Test
+    fun `shows a still circle when animations are off`() = launch { activity ->
+        assertFalse(activity.spinner.isIndeterminate)
+        assertEquals(75, activity.spinner.progress)
+    }
+
+    @Test
+    fun `extends the glass under the system bars`() = launch { activity ->
+        waitForDocument(activity)
+        val bars = requireNotNull(ViewCompat.getRootWindowInsets(activity.window.decorView))
+            .getInsets(WindowInsetsCompat.Type.systemBars())
+        assertTrue(bars.top > 0 && bars.bottom > 0)
+        assertEquals(bars.top, activity.topBar.paddingTop)
+        assertEquals(bars.bottom, activity.navigationBar.height)
+        assertEquals(bars.bottom, activity.actions.marginBottom)
+    }
+
+    @Test
+    fun `last page ends exactly at the navigation bar`() = launch { activity ->
+        waitForDocument(activity)
+        waitUntil("first page") {
+            activity.drawOnce()
+            !activity.loading.isVisible
+        }
+        val navigationBarHeight = activity.navigationBar.height.toFloat()
+        assertTrue(navigationBarHeight > 0)
+        for (zoom in listOf(activity.pdfView.zoom, activity.pdfView.zoom * 3)) {
+            activity.pdfView.zoom = zoom
+            activity.dragToTheEnd()
+            val end = requireNotNull(activity.pdfView.pdfToViewPoint(PdfPoint(pageNum = 2, x = 0f, y = 842f)))
+            assertEquals(activity.pdfView.height - navigationBarHeight, end.y, 1f)
+        }
+    }
+
+    @Test
+    fun `single page stays between the bars`() {
+        FakePdfEngine(pageCount = 1).install(context)
+        launch { activity ->
+            waitForDocument(activity)
+            activity.pdfView.zoom = 0.2f
+            for (direction in listOf(-1, 1)) {
+                activity.drag(direction)
+                val start = requireNotNull(activity.pdfView.pdfToViewPoint(PdfPoint(pageNum = 0, x = 0f, y = 0f)))
+                val end = requireNotNull(activity.pdfView.pdfToViewPoint(PdfPoint(pageNum = 0, x = 0f, y = 842f)))
+                assertEquals(activity.topBar.height.toFloat(), start.y, 1f)
+                assertTrue("Page ends at ${end.y}", end.y <= activity.pdfView.height - activity.navigationBar.height)
+            }
+        }
+    }
+
+    @Test
+    fun `closes when there is nothing to open`() {
+        ActivityScenario.launch<ViewerActivity>(Intent(context, ViewerActivity::class.java)).use {
+            assertEquals(Lifecycle.State.DESTROYED, it.state)
+        }
+    }
+
+    @Test
+    fun `reports a broken document without offering search or print`() {
+        FakePdfEngine(status = FakePdfEngine.STATUS_BROKEN).install(context)
+        launch { activity ->
+            waitUntil("error") { activity.errorMessage.visibility == View.VISIBLE }
+            waitUntil("end of loading") { !activity.loading.isVisible }
+            assertFalse(activity.action(R.id.search_glass).isVisible)
+            assertFalse(activity.action(R.id.action_print).isVisible)
+            assertTrue(activity.action(R.id.action_share).isVisible)
+        }
+    }
+
+    @Test
+    fun `hides search on phones that cannot do it`() {
+        FakePdfEngine().install(context, sdkExtension = 0)
+        launch { activity ->
+            waitForDocument(activity)
+            assertFalse(activity.action(R.id.search_glass).isVisible)
+        }
+    }
+
+    @Test
+    fun `asks for the password and refuses to print a protected document`() {
+        FakePdfEngine(status = FakePdfEngine.STATUS_WRONG_PASSWORD).install(context)
+        launch { activity ->
+            waitUntil("password prompt") { activity.reader.isPasswordProtected }
+            waitUntil("end of loading") { !activity.loading.isVisible }
+            activity.action(R.id.action_print).performClick()
+            waitUntil("message") { activity.message?.text == activity.getString(R.string.error_print_protected) }
+        }
+    }
+
+    @Test
+    fun `shares the open document`() = launch { activity ->
+        activity.action(R.id.action_share).performClick()
+        val chooser = shadowOf(activity).nextStartedActivity
+        val send = IntentCompat.getParcelableExtra(chooser, Intent.EXTRA_INTENT, Intent::class.java)
+        assertEquals(source, IntentCompat.getParcelableExtra(send!!, Intent.EXTRA_STREAM, Uri::class.java))
+    }
+
+    @Test
+    fun `suggests the original name when saving a copy`() = launch { activity ->
+        waitUntil("name") { activity.fileName.text == FakePdfProvider.FILE_NAME }
+        activity.action(R.id.action_save_copy).performClick()
+        val request = shadowOf(activity).nextStartedActivity
+        assertEquals(Intent.ACTION_CREATE_DOCUMENT, request.action)
+        assertEquals(PDF_MIME_TYPE, request.type)
+        assertEquals(FakePdfProvider.FILE_NAME, request.getStringExtra(Intent.EXTRA_TITLE))
+    }
+
+    @Test
+    fun `back closes the search first and the document next`() = launch { activity ->
+        waitForDocument(activity)
+        activity.action(R.id.action_search).performClick()
+        assertTrue(activity.reader.isTextSearchActive)
+        waitUntil("hidden actions") { activity.actions.isBelowScreen() }
+        activity.onBackPressedDispatcher.onBackPressed()
+        assertFalse(activity.reader.isTextSearchActive)
+        assertFalse(activity.isFinishing)
+        activity.onBackPressedDispatcher.onBackPressed()
+        assertTrue(activity.isFinishing)
+    }
+
+    @Test
+    fun `search keeps the navigation bar and restores the controls when closed`() = launch { activity ->
+        waitForDocument(activity)
+        activity.onImmersiveModeRequested(immersive = true)
+        waitUntil("full screen") { !activity.isSystemBarVisible(WindowInsetsCompat.Type.navigationBars()) }
+        activity.action(R.id.action_search).performClick()
+        waitUntil("navigation bar alone") {
+            activity.isSystemBarVisible(WindowInsetsCompat.Type.navigationBars()) &&
+                !activity.isSystemBarVisible(WindowInsetsCompat.Type.statusBars())
+        }
+        activity.onImmersiveModeRequested(immersive = false)
+        waitUntil("hidden actions") { activity.actions.isBelowScreen() }
+        activity.reader.isTextSearchActive = false
+        waitUntil("visible controls") { activity.topBar.translationY == 0f && activity.actions.translationY == 0f }
+    }
+
+    @Test
+    fun `hides the controls while reading and brings it back`() = launch { activity ->
+        waitForDocument(activity)
+        activity.onImmersiveModeRequested(immersive = true)
+        waitUntil("hidden controls") {
+            activity.topBar.translationY == -activity.topBar.height.toFloat() &&
+                activity.actions.isBelowScreen()
+        }
+        assertFalse(activity.isSystemBarVisible(WindowInsetsCompat.Type.navigationBars()))
+        assertFalse(activity.isSystemBarVisible(WindowInsetsCompat.Type.statusBars()))
+        activity.onImmersiveModeRequested(immersive = false)
+        waitUntil("visible controls") { activity.topBar.translationY == 0f && activity.actions.translationY == 0f }
+        assertTrue(activity.isSystemBarVisible(WindowInsetsCompat.Type.navigationBars()))
+        assertTrue(activity.isSystemBarVisible(WindowInsetsCompat.Type.statusBars()))
+    }
+
+    @Test
+    fun `keeps the document after a rotation`() {
+        ActivityScenario.launch<ViewerActivity>(viewIntent()).use { scenario ->
+            scenario.onActivity(::waitForDocument)
+            scenario.recreate()
+            scenario.onActivity { activity ->
+                waitForDocument(activity)
+                assertEquals(source, activity.reader.documentUri)
+            }
+        }
+    }
+
+    private fun launch(block: (ViewerActivity) -> Unit) {
+        ActivityScenario.launch<ViewerActivity>(viewIntent()).use { it.onActivity(block) }
+    }
+
+    private fun setAnimationScale(scale: Float) {
+        Settings.Global.putFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, scale)
+    }
+
+    private fun viewIntent() = Intent(context, ViewerActivity::class.java)
+        .setAction(Intent.ACTION_VIEW)
+        .setDataAndType(source, PDF_MIME_TYPE)
+
+    private fun waitForDocument(activity: ViewerActivity) =
+        waitUntil("document") { activity.action(R.id.action_print).isVisible }
+
+    private fun waitUntil(expectation: String, condition: () -> Boolean) {
+        val deadline = System.nanoTime() + Duration.ofSeconds(10).toNanos()
+        while (!condition()) {
+            check(System.nanoTime() < deadline) { "Timed out waiting for: $expectation" }
+            Thread.sleep(10)
+            ShadowLooper.idleMainLooper(20, TimeUnit.MILLISECONDS)
+        }
+    }
+
+    private fun ViewerActivity.dragToTheEnd() = repeat(30) { drag(direction = -1) }
+
+    private fun ViewerActivity.drag(direction: Int) {
+        val start = SystemClock.uptimeMillis()
+        touch(MotionEvent.ACTION_DOWN, start, 0.5f - direction * 0.25f)
+        for (step in 1..10) touch(MotionEvent.ACTION_MOVE, start, 0.5f + direction * (step * 0.05f - 0.25f))
+        touch(MotionEvent.ACTION_UP, start, 0.5f + direction * 0.25f)
+        ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS)
+    }
+
+    private fun ViewerActivity.touch(action: Int, start: Long, position: Float) {
+        ShadowLooper.idleMainLooper(16, TimeUnit.MILLISECONDS)
+        val event = MotionEvent.obtain(start, SystemClock.uptimeMillis(), action, 100f, pdfView.height * position, 0)
+        pdfView.dispatchTouchEvent(event)
+        event.recycle()
+    }
+
+    private val ViewerActivity.pdfView: PdfView
+        get() = findViewById(androidx.pdf.R.id.pdfView)
+
+    private fun ViewerActivity.isSystemBarVisible(type: Int): Boolean =
+        requireNotNull(ViewCompat.getRootWindowInsets(window.decorView)).isVisible(type)
+
+    private fun ViewerActivity.drawOnce() {
+        val view = window.decorView
+        view.draw(Canvas(Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)))
+    }
+
+    private val ViewerActivity.spinner: CircularProgressIndicator
+        get() = findViewById(R.id.spinner)
+
+    private val ViewerActivity.loading: View
+        get() = findViewById(R.id.loading)
+
+    private fun View.isBelowScreen() = translationY == (height + marginBottom).toFloat()
+
+    private val ViewerActivity.navigationBar: View
+        get() = findViewById(R.id.navigation_bar)
+
+    private val ViewerActivity.topBar: View
+        get() = findViewById(R.id.top_bar)
+
+    private val ViewerActivity.actions: View
+        get() = findViewById(R.id.actions)
+
+    private val ViewerActivity.fileName: TextView
+        get() = findViewById(R.id.file_name)
+
+    private val ViewerActivity.message: TextView?
+        get() = findViewById(com.google.android.material.R.id.snackbar_text)
+
+    private val ViewerActivity.errorMessage: TextView
+        get() = findViewById(androidx.pdf.viewer.fragment.R.id.errorTextView)
+
+    private val ViewerActivity.reader: ReaderFragment
+        get() = supportFragmentManager.findFragmentById(R.id.reader) as ReaderFragment
+
+    private fun ViewerActivity.action(id: Int): View = findViewById(id)
+}

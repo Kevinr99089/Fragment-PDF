@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_search">Dosyada bul</string>
+    <string name="action_share">Paylaş</string>
+    <string name="action_open_with">Şununla aç…</string>
+    <string name="action_save_copy">Kopyasını kaydet</string>
+    <string name="action_print">Yazdır</string>
+    <string name="action_close">Kapat</string>
+    <string name="message_saved">Kopya kaydedildi</string>
+    <string name="error_save">Kopya kaydedilemedi</string>
+    <string name="error_share">Bu dosya buradan paylaşılamıyor</string>
+    <string name="error_print_protected">Şifre korumalı PDF’ler yazdırılamaz</string>
+    <string name="error_no_app">Bunu yapabilecek uygulama yok</string>
+</resources>
