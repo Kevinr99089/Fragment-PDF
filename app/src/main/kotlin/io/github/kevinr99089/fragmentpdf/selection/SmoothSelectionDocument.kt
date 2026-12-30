@@ -12,12 +12,6 @@ import androidx.pdf.content.PageSelection
 import androidx.pdf.content.SelectionBoundary
 import androidx.pdf.utils.toAndroidClass
 import androidx.pdf.utils.toContentClass
-import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
 
 @SuppressLint("RestrictedApi")
 @RequiresApi(Build.VERSION_CODES.R)
@@ -27,7 +21,7 @@ class SmoothSelectionDocument(
     private val engine: TextEngineClient,
 ) : EditablePdfDocument by document {
 
-    private val turn = Mutex()
+    private val queue = SelectionQueue()
 
     override suspend fun getSelectionBounds(pageNumber: Int, start: PointF, stop: PointF): PageSelection? =
         getSelectionBounds(pageNumber, start.toBoundary(), stop.toBoundary())
@@ -53,17 +47,16 @@ class SmoothSelectionDocument(
         start: SelectionBoundary,
         stop: SelectionBoundary,
         fallback: suspend () -> PageSelection?,
-    ): PageSelection? = turn.withLock {
-        currentCoroutineContext().ensureActive()
-        if (engine.isReady) {
-            try {
-                return@withLock engine.select(page, start.toAndroidClass(), stop.toAndroidClass())?.toContentClass()
-            } catch (_: RemoteException) {
-                return@withLock withContext(NonCancellable) { fallback() }
-            }
+    ): PageSelection? = queue.run {
+        if (!engine.isReady) {
+            engine.start()
+            return@run fallback()
         }
-        engine.start()
-        withContext(NonCancellable) { fallback() }
+        try {
+            engine.select(page, start.toAndroidClass(), stop.toAndroidClass())?.toContentClass()
+        } catch (_: RemoteException) {
+            fallback()
+        }
     }
 
     private fun PointF.toBoundary() = SelectionBoundary(point = Point(x.toInt(), y.toInt()))

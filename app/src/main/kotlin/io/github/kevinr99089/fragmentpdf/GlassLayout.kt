@@ -14,6 +14,7 @@ import android.widget.FrameLayout
 import androidx.annotation.RequiresApi
 import androidx.core.content.withStyledAttributes
 import androidx.core.graphics.ColorUtils
+import androidx.core.graphics.withTranslation
 
 class GlassLayout @JvmOverloads constructor(
     context: Context,
@@ -68,26 +69,34 @@ class GlassLayout @JvmOverloads constructor(
         val offsetX = sourceLocation[0] - location[0]
         val offsetY = sourceLocation[1] - location[1]
         val top = offsetY.coerceIn(0, height)
-        blur.setPosition(0, top, width, height)
-        val recording = blur.beginRecording(width, height - top)
+        val blurWidth = (width + DOWNSCALE - 1) / DOWNSCALE
+        val blurHeight = (height - top + DOWNSCALE - 1) / DOWNSCALE
+        if (blurWidth == 0 || blurHeight == 0) return
+        blur.setPosition(0, 0, blurWidth, blurHeight)
+        val recording = blur.beginRecording(blurWidth, blurHeight)
         try {
+            recording.scale(1f / DOWNSCALE, 1f / DOWNSCALE)
             recording.translate(offsetX.toFloat(), (offsetY - top).toFloat())
             recording.drawRenderNode(source.content)
         } finally {
             blur.endRecording()
         }
-        canvas.drawRenderNode(blur)
+        canvas.withTranslation(y = top.toFloat()) {
+            scale(DOWNSCALE.toFloat(), DOWNSCALE.toFloat())
+            drawRenderNode(blur)
+        }
     }
 
     @RequiresApi(Build.VERSION_CODES.S)
     private fun createBlur(): RenderNode {
-        val radius = resources.getDimension(R.dimen.glass_blur_radius)
+        val radius = resources.getDimension(R.dimen.glass_blur_radius) / DOWNSCALE
         return RenderNode("glass").apply {
             setRenderEffect(RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP))
         }
     }
 
     private companion object {
+        const val DOWNSCALE = 4
         const val FALLBACK_ALPHA = 242
     }
 }
