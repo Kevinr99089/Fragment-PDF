@@ -7,9 +7,10 @@
 <p align="center"><b><a href="../../releases/latest/download/Lecteur-Fragment-PDF.apk">⬇️ Download / Télécharger</a></b></p>
 
 <p align="center">
-  <img src="docs/chargement.png" width="220" alt="Loading">
-  <img src="docs/lecture.png" width="220" alt="Reading">
-  <img src="docs/recherche.png" width="220" alt="Searching">
+  <img src="docs/start.png" width="195" alt="A PDF opened in Lecteur Fragment PDF">
+  <img src="docs/reading.png" width="195" alt="Frosted glass bars over the document">
+  <img src="docs/selection.png" width="195" alt="Selecting text">
+  <img src="docs/search.png" width="195" alt="Searching for a word">
 </p>
 
 ## Choose your language

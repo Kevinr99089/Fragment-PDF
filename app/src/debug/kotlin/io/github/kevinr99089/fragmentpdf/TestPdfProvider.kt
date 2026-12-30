@@ -23,7 +23,7 @@ class TestPdfProvider : ContentProvider() {
         selection: String?,
         selectionArgs: Array<out String>?,
         sortOrder: String?,
-    ): Cursor = MatrixCursor(arrayOf(OpenableColumns.DISPLAY_NAME)).apply { addRow(arrayOf(if (uri == DEMO_URI) "Mountain Journal.pdf" else "Dense.pdf")) }
+    ): Cursor = MatrixCursor(arrayOf(OpenableColumns.DISPLAY_NAME)).apply { addRow(arrayOf("Dense.pdf")) }
 
     @Synchronized
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
@@ -31,11 +31,6 @@ class TestPdfProvider : ContentProvider() {
         if (uri == BROKEN_URI) {
             val broken = File(cache, "broken.pdf").apply { writeText("This is not a PDF.") }
             return ParcelFileDescriptor.open(broken, ParcelFileDescriptor.MODE_READ_ONLY)
-        }
-        if (uri == DEMO_URI) {
-            val demo = File(cache, "demo.pdf")
-            requireNotNull(context).assets.open("demo.pdf").use { input -> demo.outputStream().use(input::copyTo) }
-            return ParcelFileDescriptor.open(demo, ParcelFileDescriptor.MODE_READ_ONLY)
         }
         val file = File(cache, "dense.pdf")
         if (!file.exists()) writeDensePdf(file)
@@ -67,7 +62,6 @@ class TestPdfProvider : ContentProvider() {
 
     companion object {
         val URI: Uri = Uri.parse("content://io.github.kevinr99089.fragmentpdf.test.files/dense.pdf")
-        val DEMO_URI: Uri = Uri.parse("content://io.github.kevinr99089.fragmentpdf.test.files/demo.pdf")
         val BROKEN_URI: Uri = Uri.parse("content://io.github.kevinr99089.fragmentpdf.test.files/broken.pdf")
         const val PAGE_WIDTH = 2608
         const val PAGE_HEIGHT = 765
