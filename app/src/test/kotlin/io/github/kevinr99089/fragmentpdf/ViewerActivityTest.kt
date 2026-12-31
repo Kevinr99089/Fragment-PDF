@@ -12,6 +12,7 @@ import android.provider.Settings
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
+import android.widget.EditText
 import android.widget.TextView
 import androidx.core.content.IntentCompat
 import androidx.core.graphics.Insets
@@ -308,6 +309,26 @@ class ViewerActivityTest {
         waitUntil("hidden actions") { activity.actions.isBelowScreen() }
         activity.reader.isTextSearchActive = false
         waitUntil("visible controls") { activity.topBar.translationY == 0f && activity.actions.translationY == 0f }
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h780dp-xhdpi")
+    fun `shows that a search is in progress until the last page`() {
+        val lastPage = CountDownLatch(1)
+        FakePdfEngine(searching = { page -> if (page == 2) lastPage.await(10, TimeUnit.SECONDS) }).install(context)
+        launch { activity ->
+            waitForDocument(activity)
+            activity.action(R.id.action_search).performClick()
+            val progress = activity.findViewById<View>(R.id.search_progress)
+            assertFalse(progress.isVisible)
+            activity.findViewById<EditText>(androidx.pdf.R.id.searchQueryBox).setText("lorem")
+            waitUntil("search in progress") { progress.isShown }
+            val count = activity.findViewById<View>(androidx.pdf.R.id.matchStatusTextView)
+            assertTrue(count.isShown && progress.left >= count.right)
+            lastPage.countDown()
+            waitUntil("end of the search") { !progress.isVisible }
+            assertTrue(count.isShown)
+        }
     }
 
     @Test

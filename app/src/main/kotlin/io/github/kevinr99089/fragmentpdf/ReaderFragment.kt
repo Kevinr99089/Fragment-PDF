@@ -7,6 +7,7 @@ import android.os.Build
 import android.os.Bundle
 import android.util.SparseArray
 import android.view.View
+import android.view.ViewGroup
 import android.widget.EditText
 import androidx.core.os.OperationCanceledException
 import androidx.core.view.isVisible
@@ -28,11 +29,14 @@ import androidx.pdf.view.PdfView
 import androidx.pdf.viewer.fragment.PdfDocumentViewModel
 import androidx.pdf.viewer.fragment.PdfViewerFragment
 import com.google.android.material.color.MaterialColors
+import com.google.android.material.loadingindicator.LoadingIndicator
 import io.github.kevinr99089.fragmentpdf.pages.PreloadingDocument
 import io.github.kevinr99089.fragmentpdf.pages.PreloadingLoader
 import io.github.kevinr99089.fragmentpdf.selection.SmoothSelectionLoader
 import java.util.concurrent.Executors
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 @SuppressLint("RestrictedApi")
@@ -142,6 +146,7 @@ class ReaderFragment : PdfViewerFragment() {
             if (bottom - top != oldBottom - oldTop) bar.post(::keepClearOfControls)
         }
         fadeSearchCursor()
+        showSearchProgress()
         watchSearch()
         pdfView.addOnViewportChangedListener(viewportWatcher)
         pdfView.addOnFirstContentLoadListener { if (isAdded) host.onFirstPageReady() }
@@ -188,6 +193,19 @@ class ReaderFragment : PdfViewerFragment() {
         )
     }
 
+    private fun showSearchProgress() {
+        val field = requireView().findViewById<ViewGroup>(androidx.pdf.R.id.searchViewContainer)
+        layoutInflater.inflate(R.layout.search_progress, field)
+        val progress = field.findViewById<LoadingIndicator>(R.id.search_progress)
+        progress.useStillShapeWithoutAnimations()
+        viewLifecycleOwner.lifecycleScope.launch {
+            documentViewModel.isSearching.collectLatest { isSearching ->
+                if (isSearching) delay(SEARCH_PROGRESS_DELAY_MS)
+                progress.isVisible = isSearching
+            }
+        }
+    }
+
     private fun keepClearOfControls() {
         val searchBar = searchBar ?: return
         val isTyping = keyboardHeight > 0
@@ -201,5 +219,6 @@ class ReaderFragment : PdfViewerFragment() {
 
     private companion object {
         const val KEY_PASSWORD_PROTECTED = "passwordProtected"
+        const val SEARCH_PROGRESS_DELAY_MS = 150L
     }
 }

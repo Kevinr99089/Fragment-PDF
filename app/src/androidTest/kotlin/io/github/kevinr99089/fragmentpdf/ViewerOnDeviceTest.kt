@@ -14,6 +14,7 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.TextView
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.pdf.EditablePdfDocument
 import androidx.pdf.PdfDocument
@@ -212,6 +213,14 @@ class ViewerOnDeviceTest {
             SystemClock.sleep(1_000)
             val navigationBar = activity.findViewById<View>(R.id.navigation_bar)
             onMain { activity.findViewById<View>(R.id.action_search).performClick() }
+            waitUntil("first keyboard") { onMain { activity.keyboardHeight() > 0 } }
+            val field = activity.findViewById<View>(androidx.pdf.R.id.searchQueryBox)
+            onMain {
+                WindowCompat.getInsetsController(activity.window, field).hide(WindowInsetsCompat.Type.ime())
+            }
+            waitUntil("closed keyboard") { onMain { activity.keyboardHeight() == 0 } }
+            SystemClock.sleep(1_500)
+            tap(field)
             val tops = mutableListOf<Int>()
             val pages = mutableListOf<Int>()
             val view = activity.findViewById<PdfView>(androidx.pdf.R.id.pdfView)
@@ -310,6 +319,15 @@ class ViewerOnDeviceTest {
         val duringDrag = updates.get()
         job?.join()
         return duringDrag
+    }
+
+    private fun tap(view: View) {
+        val location = IntArray(2).also { onMain { view.getLocationOnScreen(it) } }
+        val point = PointF(location[0] + view.width / 2f, location[1] + view.height / 2f)
+        val start = SystemClock.uptimeMillis()
+        touch(MotionEvent.ACTION_DOWN, start, point)
+        SystemClock.sleep(50)
+        touch(MotionEvent.ACTION_UP, start, point)
     }
 
     private fun press(point: PointF) {
