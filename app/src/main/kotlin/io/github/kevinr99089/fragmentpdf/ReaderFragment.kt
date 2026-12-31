@@ -200,7 +200,13 @@ class ReaderFragment : PdfViewerFragment() {
         }
         bar.findViewById<View>(androidx.pdf.R.id.searchViewContainer).backgroundTintList =
             requireContext().getColorStateList(R.color.glass_field)
-        for (button in listOf(bar.findPrevButton, bar.findNextButton, bar.closeButton)) {
+        val icons = mapOf(
+            bar.findPrevButton to R.drawable.ic_previous,
+            bar.findNextButton to R.drawable.ic_next,
+            bar.closeButton to R.drawable.ic_close,
+        )
+        for ((button, icon) in icons) {
+            button.setImageResource(icon)
             button.setBackgroundResource(R.drawable.search_button)
             button.imageTintList = ColorStateList.valueOf(MaterialColors.getColor(button, MaterialR.attr.colorOnSurface))
         }
