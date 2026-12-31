@@ -211,15 +211,14 @@ class ViewerOnDeviceTest {
     private fun trackBottom(activity: ViewerActivity, action: () -> Unit): List<Int> {
         val content = activity.findViewById<View>(androidx.pdf.R.id.searchViewContainer)
         val positions = mutableListOf<Int>()
-        val listener = ViewTreeObserver.OnPreDrawListener {
+        val listener = ViewTreeObserver.OnDrawListener {
             val bottom = IntArray(2).also(content::getLocationOnScreen)[1] + content.height
             if (positions.lastOrNull() != bottom) positions += bottom
-            true
         }
-        onMain { content.viewTreeObserver.addOnPreDrawListener(listener) }
+        onMain { content.viewTreeObserver.addOnDrawListener(listener) }
         action()
         SystemClock.sleep(2_500)
-        onMain { content.viewTreeObserver.removeOnPreDrawListener(listener) }
+        onMain { content.viewTreeObserver.removeOnDrawListener(listener) }
         return positions
     }
 

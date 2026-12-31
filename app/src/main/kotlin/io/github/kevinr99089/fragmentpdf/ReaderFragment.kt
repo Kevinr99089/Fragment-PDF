@@ -77,6 +77,7 @@ class ReaderFragment : PdfViewerFragment() {
     private var navigationBarHeight = 0
     private var keyboardHeight = 0
     private var isKeyboardMoving = false
+    private var searchBarHold: SearchBarHold? = null
     private val keyboardTimeout = Runnable(::onKeyboardStopped)
 
     private val host: Host
@@ -120,10 +121,12 @@ class ReaderFragment : PdfViewerFragment() {
 
     fun onKeyboardStarted() {
         isKeyboardMoving = true
+        searchBarHold = searchBar?.let { SearchBarHold(it.translationY, it.translationY) }
         expectKeyboardToStop()
     }
 
     fun onKeyboardMoved(height: Int) {
+        searchBarHold = null
         liftSearchBar(height)
         expectKeyboardToStop()
     }
@@ -131,6 +134,8 @@ class ReaderFragment : PdfViewerFragment() {
     fun onKeyboardStopped() {
         searchBar?.removeCallbacks(keyboardTimeout)
         isKeyboardMoving = false
+        searchBarHold?.let { hold -> searchBar?.run { if (translationY == hold.origin) translationY = hold.destination } }
+        searchBarHold = null
         liftSearchBar(keyboardHeight)
     }
 
@@ -168,6 +173,10 @@ class ReaderFragment : PdfViewerFragment() {
         keepClearOfControls()
         searchBar?.addOnLayoutChangeListener { bar, _, top, _, bottom, _, oldTop, _, oldBottom ->
             if (bottom - top != oldBottom - oldTop) bar.post(::keepClearOfControls)
+        }
+        pdfView.viewTreeObserver.addOnPreDrawListener {
+            holdSearchBar()
+            true
         }
         fadeSearchCursor()
         showSearchProgress()
@@ -244,6 +253,17 @@ class ReaderFragment : PdfViewerFragment() {
             bottom = if (isTyping && searchBar.isVisible) keyboardHeight + searchBarHeight else navigationBarHeight,
         )
     }
+
+    /** The library moves the bar to its destination before the keyboard starts moving. */
+    private fun holdSearchBar() {
+        val hold = searchBarHold ?: return
+        val bar = searchBar ?: return
+        if (bar.translationY == hold.origin) return
+        hold.destination = bar.translationY
+        bar.translationY = hold.origin
+    }
+
+    private class SearchBarHold(val origin: Float, var destination: Float)
 
     private fun liftSearchBar(keyboardHeight: Int) {
         val spaceForNavigationBar = maxOf(navigationBarHeight - keyboardHeight, 0)

@@ -384,7 +384,9 @@ class ViewerActivityTest {
             val navigationBarHeight = activity.navigationBar.height
             activity.reader.onKeyboardStarted()
             activity.showKeyboard(height = 500)
+            activity.drawFrame()
             assertEquals("Moved before the keyboard", resting, searchBar.paddingBottom)
+            assertEquals("Moved before the keyboard", 0f, searchBar.translationY)
             activity.reader.onKeyboardMoved(navigationBarHeight / 2)
             assertEquals(resting - navigationBarHeight / 2, searchBar.paddingBottom)
             activity.reader.onKeyboardMoved(300)
@@ -420,6 +422,7 @@ class ViewerActivityTest {
             assertEquals("Slow to start", resting, searchBar.paddingBottom)
             ShadowLooper.idleMainLooper(600, TimeUnit.MILLISECONDS)
             assertEquals("Never says it has stopped", lifted, searchBar.paddingBottom)
+            assertEquals("Never moved", -500f, searchBar.translationY)
         }
     }
 
