@@ -3,6 +3,8 @@ package io.github.kevinr99089.fragmentpdf
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.PointF
 import android.os.SystemClock
 import android.util.Log
@@ -134,6 +136,34 @@ class ViewerOnDeviceTest {
             assertCentered(view, "after pulling the page down")
             assertTrue("Only $length areas", length > 3)
             assertTrue("Only $duringDrag updates for $frames frames", duringDrag >= minOf(5, frames / 3))
+        }
+    }
+
+    @Test
+    fun neverFlashesWhiteBetweenDarkPages() {
+        val intent = Intent(context, ViewerActivity::class.java)
+            .setAction(Intent.ACTION_VIEW)
+            .setDataAndType(TestPdfProvider.DARK_URI, PDF_MIME_TYPE)
+        ActivityScenario.launch<ViewerActivity>(intent).use { scenario ->
+            lateinit var activity: ViewerActivity
+            scenario.onActivity { activity = it }
+            val view = activity.findViewById<PdfView>(androidx.pdf.R.id.pdfView)
+            waitUntil("dark document") {
+                onMain { view.visiblePagesCount > 0 && !activity.findViewById<View>(R.id.loading).isShown }
+            }
+            var flashes = 0
+            repeat(250) {
+                val frame = onMain {
+                    view.scrollBy(0, 30)
+                    Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888).also { bitmap ->
+                        view.draw(Canvas(bitmap).apply { translate(-view.scrollX.toFloat(), -view.scrollY.toFloat()) })
+                    }
+                }
+                if ((0 until frame.height).any { y -> frame.getPixel(3, y) == Color.WHITE }) flashes++
+                SystemClock.sleep(16)
+            }
+            report("white flashes: $flashes, pages reached: ${onMain { view.firstVisiblePage + view.visiblePagesCount }}")
+            assertEquals(0, flashes)
         }
     }
 

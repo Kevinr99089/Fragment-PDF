@@ -1,9 +1,11 @@
 package io.github.kevinr99089.fragmentpdf
 
 import android.annotation.SuppressLint
+import android.graphics.RectF
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.util.SparseArray
 import android.view.View
 import android.widget.EditText
 import androidx.core.os.OperationCanceledException
@@ -25,6 +27,8 @@ import androidx.pdf.view.PdfView
 import androidx.pdf.viewer.fragment.PdfDocumentViewModel
 import androidx.pdf.viewer.fragment.PdfViewerFragment
 import com.google.android.material.color.MaterialColors
+import io.github.kevinr99089.fragmentpdf.pages.PreloadingDocument
+import io.github.kevinr99089.fragmentpdf.pages.PreloadingLoader
 import io.github.kevinr99089.fragmentpdf.selection.SmoothSelectionLoader
 import java.util.concurrent.Executors
 import kotlinx.coroutines.asCoroutineDispatcher
@@ -50,7 +54,7 @@ class ReaderFragment : PdfViewerFragment() {
                 val application = checkNotNull(this[APPLICATION_KEY])
                 val worker = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
                 val loader = SmoothSelectionLoader(application, SandboxedPdfLoader(application, worker))
-                PdfDocumentViewModel(createSavedStateHandle(), loader)
+                PdfDocumentViewModel(createSavedStateHandle(), PreloadingLoader(loader))
             }
         }
     }
@@ -74,6 +78,17 @@ class ReaderFragment : PdfViewerFragment() {
             if (f !is DialogFragment) return
             isPasswordProtected = true
             host.onPasswordRequested()
+        }
+    }
+
+    private val zoomWatcher = object : PdfView.OnViewportChangedListener {
+        override fun onViewportChanged(
+            firstVisiblePage: Int,
+            visiblePagesCount: Int,
+            pageLocations: SparseArray<RectF>,
+            zoomLevel: Float,
+        ) {
+            (pageView?.pdfDocument as? PreloadingDocument)?.setZoom(zoomLevel)
         }
     }
 
@@ -120,6 +135,7 @@ class ReaderFragment : PdfViewerFragment() {
         keepClearOfControls()
         fadeSearchCursor()
         watchSearch()
+        pdfView.addOnViewportChangedListener(zoomWatcher)
         pdfView.addOnFirstContentLoadListener { if (isAdded) host.onFirstPageReady() }
     }
 

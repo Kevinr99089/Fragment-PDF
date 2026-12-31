@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import android.net.Uri
 import android.os.SystemClock
 import android.provider.Settings
@@ -27,6 +28,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -110,6 +112,32 @@ class ViewerActivityTest {
             val shape = activity.loadingShape()
             rendering.countDown()
             assertEquals(activity.getColor(android.R.color.system_primary_dark), shape.getPixel(shape.width / 2, shape.height / 2))
+        }
+    }
+
+    @Test
+    fun `never flashes white while scrolling through dark pages`() {
+        FakePdfEngine(pageCount = 7, renderingTimeMs = 60, background = ::nightColor).install(context)
+        launch { activity ->
+            waitForDocument(activity)
+            waitUntil("first page") {
+                activity.drawOnce()
+                !activity.loading.isVisible
+            }
+            val view = activity.findViewById<PdfView>(androidx.pdf.R.id.pdfView)
+            var late = 0
+            repeat(150) {
+                view.scrollBy(0, 12)
+                val frame = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+                view.draw(Canvas(frame).apply { translate(-view.scrollX.toFloat(), -view.scrollY.toFloat()) })
+                for (y in 0 until frame.height) assertNotEquals("$it: $y", Color.WHITE, frame.getPixel(2, y))
+                val page = view.firstVisiblePage + view.visiblePagesCount - 1
+                val top = requireNotNull(view.pdfToViewPoint(PdfPoint(page, 0f, 0f))).y.toInt() + 4
+                if (top in 0 until frame.height && frame.getPixel(2, top) != nightColor(page)) late++
+                Thread.sleep(16)
+                ShadowLooper.idleMainLooper(16, TimeUnit.MILLISECONDS)
+            }
+            assertTrue("$late late frames", late <= 3)
         }
     }
 
@@ -334,6 +362,8 @@ class ViewerActivityTest {
         val view = loadingIndicator
         return Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888).also { view.draw(Canvas(it)) }
     }
+
+    private fun nightColor(page: Int) = Color.rgb(10 + page * 5, 10, 20)
 
     private fun Bitmap.pixels(): Set<Int> =
         IntArray(width * height).also { getPixels(it, 0, width, 0, 0, width, height) }.toSet()

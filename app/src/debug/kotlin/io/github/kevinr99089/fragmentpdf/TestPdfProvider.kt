@@ -4,6 +4,7 @@ import android.content.ContentProvider
 import android.content.ContentValues
 import android.database.Cursor
 import android.database.MatrixCursor
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.pdf.PdfDocument
 import android.net.Uri
@@ -31,6 +32,10 @@ class TestPdfProvider : ContentProvider() {
         if (uri == BROKEN_URI) {
             val broken = File(cache, "broken.pdf").apply { writeText("This is not a PDF.") }
             return ParcelFileDescriptor.open(broken, ParcelFileDescriptor.MODE_READ_ONLY)
+        }
+        if (uri == DARK_URI) {
+            val dark = File(cache, "dark.pdf").also(::writeDarkPdf)
+            return ParcelFileDescriptor.open(dark, ParcelFileDescriptor.MODE_READ_ONLY)
         }
         val file = File(cache, "dense.pdf")
         if (!file.exists()) writeDensePdf(file)
@@ -60,9 +65,28 @@ class TestPdfProvider : ContentProvider() {
         document.close()
     }
 
+    private fun writeDarkPdf(file: File) {
+        val document = PdfDocument()
+        val paint = Paint().apply {
+            color = Color.LTGRAY
+            textSize = 14f
+        }
+        repeat(DARK_PAGES) { index ->
+            val page = document.startPage(PdfDocument.PageInfo.Builder(595, 842, index + 1).create())
+            page.canvas.drawColor(DARK_COLOR)
+            repeat(50) { line -> page.canvas.drawText("Page ${index + 1}, line $line", 60f, 60f + line * 15f, paint) }
+            document.finishPage(page)
+        }
+        file.outputStream().use(document::writeTo)
+        document.close()
+    }
+
     companion object {
         val URI: Uri = Uri.parse("content://io.github.kevinr99089.fragmentpdf.test.files/dense.pdf")
         val BROKEN_URI: Uri = Uri.parse("content://io.github.kevinr99089.fragmentpdf.test.files/broken.pdf")
+        val DARK_URI: Uri = Uri.parse("content://io.github.kevinr99089.fragmentpdf.test.files/dark.pdf")
+        val DARK_COLOR = Color.rgb(16, 16, 24)
+        private const val DARK_PAGES = 7
         const val PAGE_WIDTH = 2608
         const val PAGE_HEIGHT = 765
         private const val PAGES = 2
