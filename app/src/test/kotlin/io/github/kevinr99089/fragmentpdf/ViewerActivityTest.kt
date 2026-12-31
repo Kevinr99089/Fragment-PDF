@@ -321,14 +321,24 @@ class ViewerActivityTest {
             activity.action(R.id.action_search).performClick()
             val progress = activity.findViewById<View>(R.id.search_progress)
             assertFalse(progress.isVisible)
-            activity.findViewById<EditText>(androidx.pdf.R.id.searchQueryBox).setText("lorem")
-            waitUntil("search in progress") { progress.isShown }
+            val queryBox = activity.findViewById<EditText>(androidx.pdf.R.id.searchQueryBox)
+            queryBox.setText("lorem")
+            ShadowLooper.idleMainLooper()
+            assertTrue("Not shown while typing", progress.isShown)
             val count = activity.findViewById<TextView>(androidx.pdf.R.id.matchStatusTextView)
-            assertTrue(count.isShown && progress.left >= count.right)
+            waitUntil("first count") { count.isShown }
+            assertTrue(progress.isShown && progress.left >= count.right)
             assertEquals("0 / 0", count.text.toString())
             lastPage.countDown()
             waitUntil("end of the search") { !progress.isVisible }
             assertTrue(count.isShown)
+            queryBox.setText("lore")
+            ShadowLooper.idleMainLooper()
+            assertTrue("Not shown for the next letters", progress.isShown)
+            waitUntil("end of the second search") { !progress.isVisible }
+            queryBox.setText("")
+            ShadowLooper.idleMainLooper()
+            assertFalse(progress.isVisible)
         }
     }
 

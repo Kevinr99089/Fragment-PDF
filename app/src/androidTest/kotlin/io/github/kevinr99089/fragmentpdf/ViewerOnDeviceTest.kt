@@ -11,7 +11,6 @@ import android.util.Log
 import android.view.Choreographer
 import android.view.MotionEvent
 import android.view.View
-import android.view.WindowManager
 import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -186,27 +185,13 @@ class ViewerOnDeviceTest {
         assertEquals(screen, bottomOf(navigationBar))
     }
 
-    @Test
-    fun reportsWhatHappensWithoutTheKeyboardSetting() = openKeyboard(
-        prepare = { it.window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN) },
-    ) { _, navigationBarTops, _ ->
-        takeScreenshot("keyboard-before.png")
-        report("when Android moves the window, navigation glass between ${navigationBarTops.min()} and ${navigationBarTops.max()}")
-    }
-
-    private fun openKeyboard(
-        prepare: (ViewerActivity) -> Unit = {},
-        check: (ViewerActivity, List<Int>, List<Int>) -> Unit,
-    ) {
+    private fun openKeyboard(check: (ViewerActivity, List<Int>, List<Int>) -> Unit) {
         val intent = Intent(context, ViewerActivity::class.java)
             .setAction(Intent.ACTION_VIEW)
             .setDataAndType(TestPdfProvider.URI, PDF_MIME_TYPE)
         ActivityScenario.launch<ViewerActivity>(intent).use { scenario ->
             lateinit var activity: ViewerActivity
-            scenario.onActivity {
-                activity = it
-                prepare(it)
-            }
+            scenario.onActivity { activity = it }
             waitUntil("document") {
                 onMain { !activity.findViewById<View>(R.id.loading).isShown && activity.findViewById<View>(R.id.search_glass).isShown }
             }

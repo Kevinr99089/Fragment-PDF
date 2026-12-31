@@ -37,8 +37,7 @@ import io.github.kevinr99089.fragmentpdf.pages.PreloadingLoader
 import io.github.kevinr99089.fragmentpdf.selection.SmoothSelectionLoader
 import java.util.concurrent.Executors
 import kotlinx.coroutines.asCoroutineDispatcher
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
 @SuppressLint("RestrictedApi")
@@ -204,11 +203,11 @@ class ReaderFragment : PdfViewerFragment() {
         count.doAfterTextChanged { text ->
             if (text != null && text.endsWith(ELLIPSIS)) count.text = text.removeSuffix(ELLIPSIS)
         }
+        val queryBox = field.findViewById<EditText>(androidx.pdf.R.id.searchQueryBox)
+        val query = MutableStateFlow(queryBox.text.toString())
+        queryBox.doAfterTextChanged { query.value = it.toString() }
         viewLifecycleOwner.lifecycleScope.launch {
-            documentViewModel.isSearching.collectLatest { isSearching ->
-                if (isSearching) delay(SEARCH_PROGRESS_DELAY_MS)
-                progress.isVisible = isSearching
-            }
+            documentViewModel.isSearching(query).collect { progress.isVisible = it }
         }
     }
 
@@ -226,6 +225,5 @@ class ReaderFragment : PdfViewerFragment() {
     private companion object {
         const val KEY_PASSWORD_PROTECTED = "passwordProtected"
         const val ELLIPSIS = "…"
-        const val SEARCH_PROGRESS_DELAY_MS = 150L
     }
 }

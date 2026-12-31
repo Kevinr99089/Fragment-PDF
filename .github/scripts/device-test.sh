@@ -14,7 +14,7 @@ adb shell am instrument -w "$package.test/androidx.test.runner.AndroidJUnitRunne
 
 adb logcat -d -s FragmentPdfTest:I | grep -o 'FragmentPdfTest: .*' | sed 's/^FragmentPdfTest: /::notice::/'
 grep -E '^(Error in|java|kotlin|Only|androidx|org.junit).*' results.txt | head -10 | sed 's/^/::warning::/'
-for image in start selection invalid keyboard keyboard-before; do
+for image in start selection invalid keyboard; do
   adb exec-out run-as "$package" cat "files/$image.png" > "screenshots/$image.png"
 done
 
