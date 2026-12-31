@@ -76,6 +76,7 @@ class ReaderFragment : PdfViewerFragment() {
     private var statusBarHeight = 0
     private var navigationBarHeight = 0
     private var keyboardHeight = 0
+    private var isKeyboardMoving = false
 
     private val host: Host
         get() = requireActivity() as Host
@@ -114,6 +115,17 @@ class ReaderFragment : PdfViewerFragment() {
         this.navigationBarHeight = navigationBarHeight
         this.keyboardHeight = keyboardHeight
         keepClearOfControls()
+    }
+
+    fun onKeyboardStarted() {
+        isKeyboardMoving = true
+    }
+
+    fun onKeyboardMoved(height: Int) = liftSearchBar(height)
+
+    fun onKeyboardStopped() {
+        isKeyboardMoving = false
+        liftSearchBar(keyboardHeight)
     }
 
     override fun onDestroyView() {
@@ -215,11 +227,16 @@ class ReaderFragment : PdfViewerFragment() {
         val searchBar = searchBar ?: return
         val isTyping = keyboardHeight > 0
         val searchBarHeight = searchBar.height - searchBar.paddingBottom + searchBarPadding
-        searchBar.updatePadding(bottom = searchBarPadding + if (isTyping) 0 else navigationBarHeight)
+        if (!isKeyboardMoving) liftSearchBar(keyboardHeight)
         pageView?.updatePadding(
             top = statusBarHeight + resources.getDimensionPixelSize(R.dimen.top_bar_height),
             bottom = if (isTyping && searchBar.isVisible) keyboardHeight + searchBarHeight else navigationBarHeight,
         )
+    }
+
+    private fun liftSearchBar(keyboardHeight: Int) {
+        val spaceForNavigationBar = maxOf(navigationBarHeight - keyboardHeight, 0)
+        searchBar?.updatePadding(bottom = searchBarPadding + spaceForNavigationBar)
     }
 
     private companion object {

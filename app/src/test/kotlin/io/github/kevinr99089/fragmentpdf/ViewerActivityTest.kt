@@ -371,6 +371,29 @@ class ViewerActivityTest {
     }
 
     @Test
+    @Config(qualifiers = "w360dp-h780dp-xhdpi")
+    fun `keeps the search bar above the navigation bar until the keyboard covers it`() {
+        FakePdfEngine(pageCount = 1).install(context)
+        launch { activity ->
+            waitForDocument(activity)
+            activity.action(R.id.action_search).performClick()
+            activity.settle()
+            val searchBar = activity.findViewById<View>(androidx.pdf.R.id.searchViewContainer).parent as View
+            val resting = searchBar.paddingBottom
+            val navigationBarHeight = activity.navigationBar.height
+            activity.reader.onKeyboardStarted()
+            activity.showKeyboard(height = 500)
+            assertEquals("Moved before the keyboard", resting, searchBar.paddingBottom)
+            activity.reader.onKeyboardMoved(navigationBarHeight / 2)
+            assertEquals(resting - navigationBarHeight / 2, searchBar.paddingBottom)
+            activity.reader.onKeyboardMoved(300)
+            assertEquals(resting - navigationBarHeight, searchBar.paddingBottom)
+            activity.reader.onKeyboardStopped()
+            assertEquals(resting - navigationBarHeight, searchBar.paddingBottom)
+        }
+    }
+
+    @Test
     fun `asks Android not to move the window with the keyboard`() {
         val info = context.packageManager.getActivityInfo(ComponentName(context, ViewerActivity::class.java), 0)
         assertEquals(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE, info.softInputMode)

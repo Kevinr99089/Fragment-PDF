@@ -11,6 +11,7 @@ import android.util.Log
 import android.view.Choreographer
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewTreeObserver
 import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -183,6 +184,43 @@ class ViewerOnDeviceTest {
         assertEquals(keyboardTop, bottomOf(searchBar))
         assertEquals(screen - navigationBar.height, navigationBarTops.min())
         assertEquals(screen, bottomOf(navigationBar))
+    }
+
+    @Test
+    fun searchBarMovesWithTheKeyboard() {
+        instrumentation.uiAutomation.executeShellCommand("settings put global animator_duration_scale 1").close()
+        SystemClock.sleep(1_000)
+        try {
+            openKeyboard { activity, _, _ ->
+                val field = activity.findViewById<View>(androidx.pdf.R.id.searchQueryBox)
+                val closing = trackBottom(activity) {
+                    onMain { WindowCompat.getInsetsController(activity.window, field).hide(WindowInsetsCompat.Type.ime()) }
+                }
+                val opening = trackBottom(activity) { tap(field) }
+                report("search bar while the keyboard closes: $closing")
+                report("search bar while the keyboard opens: $opening")
+                assertTrue("Only ${closing.size} and ${opening.size} positions", closing.size > 3 && opening.size > 3)
+                assertEquals("Jumped up while closing", closing.sorted(), closing)
+                assertEquals("Dropped while opening", opening.sortedDescending(), opening)
+            }
+        } finally {
+            instrumentation.uiAutomation.executeShellCommand("settings put global animator_duration_scale 0").close()
+        }
+    }
+
+    private fun trackBottom(activity: ViewerActivity, action: () -> Unit): List<Int> {
+        val content = activity.findViewById<View>(androidx.pdf.R.id.searchViewContainer)
+        val positions = mutableListOf<Int>()
+        val listener = ViewTreeObserver.OnPreDrawListener {
+            val bottom = IntArray(2).also(content::getLocationOnScreen)[1] + content.height
+            if (positions.lastOrNull() != bottom) positions += bottom
+            true
+        }
+        onMain { content.viewTreeObserver.addOnPreDrawListener(listener) }
+        action()
+        SystemClock.sleep(2_500)
+        onMain { content.viewTreeObserver.removeOnPreDrawListener(listener) }
+        return positions
     }
 
     private fun openKeyboard(check: (ViewerActivity, List<Int>, List<Int>) -> Unit) {

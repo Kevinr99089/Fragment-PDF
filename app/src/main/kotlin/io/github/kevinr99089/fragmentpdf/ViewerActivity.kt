@@ -21,6 +21,7 @@ import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsAnimationCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.doOnNextLayout
@@ -79,6 +80,7 @@ class ViewerActivity : AppCompatActivity(), ReaderFragment.Host {
 
         glassSurfaces.forEach { it.source = binding.glassSource }
         keepContentClearOfSystemBars()
+        followKeyboard()
         binding.loadingIndicator.useStillShapeWithoutAnimations()
         connectActions()
         onBackPressedDispatcher.addCallback(this, closeSearchOnBack)
@@ -282,6 +284,35 @@ class ViewerActivity : AppCompatActivity(), ReaderFragment.Host {
             view.doOnNextLayout { placeBars() }
             insets
         }
+    }
+
+    private fun followKeyboard() {
+        val callback = object : WindowInsetsAnimationCompat.Callback(DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
+            private var current: WindowInsetsAnimationCompat? = null
+
+            override fun onPrepare(animation: WindowInsetsAnimationCompat) {
+                if (animation.typeMask and WindowInsetsCompat.Type.ime() == 0) return
+                current = animation
+                reader.onKeyboardStarted()
+            }
+
+            override fun onProgress(
+                insets: WindowInsetsCompat,
+                runningAnimations: List<WindowInsetsAnimationCompat>,
+            ): WindowInsetsCompat {
+                if (current in runningAnimations) {
+                    reader.onKeyboardMoved(insets.getInsets(WindowInsetsCompat.Type.ime()).bottom)
+                }
+                return insets
+            }
+
+            override fun onEnd(animation: WindowInsetsAnimationCompat) {
+                if (animation != current) return
+                current = null
+                reader.onKeyboardStopped()
+            }
+        }
+        ViewCompat.setWindowInsetsAnimationCallback(binding.root, callback)
     }
 
     private companion object {
