@@ -268,6 +268,79 @@ Fragment PDF は Android で PDF を開き、読み終われば姿を消しま�
 
 </details>
 
+## Translations
+
+The app follows your phone's language and is available in 61 languages, counting regional variants. Translations were made by AI and most have not been reviewed by native speakers. If you spot a mistake, please [open an issue](../../issues).
+
+<details>
+<summary><b>🌍 See all 61 languages</b></summary>
+
+| Language | Native name |
+| --- | --- |
+| Afrikaans | Afrikaans |
+| Albanian | Shqip |
+| Arabic | العربية |
+| Armenian | Հայերեն |
+| Azerbaijani | Azərbaycanca |
+| Basque | Euskara |
+| Belarusian | Беларуская |
+| Bengali | বাংলা |
+| Bosnian | Bosanski |
+| Bulgarian | Български |
+| Catalan | Català |
+| Chinese (Simplified) | 简体中文 |
+| Chinese (Traditional, Hong Kong) | 繁體中文（香港） |
+| Chinese (Traditional, Taiwan) | 繁體中文（台灣） |
+| Croatian | Hrvatski |
+| Czech | Čeština |
+| Danish | Dansk |
+| Dutch | Nederlands |
+| English | English |
+| Estonian | Eesti |
+| Finnish | Suomi |
+| French | Français |
+| Galician | Galego |
+| Georgian | ქართული |
+| German | Deutsch |
+| Greek | Ελληνικά |
+| Hebrew | עברית |
+| Hindi | हिन्दी |
+| Hungarian | Magyar |
+| Icelandic | Íslenska |
+| Indonesian | Bahasa Indonesia |
+| Italian | Italiano |
+| Japanese | 日本語 |
+| Kazakh | Қазақша |
+| Korean | 한국어 |
+| Latvian | Latviešu |
+| Lithuanian | Lietuvių |
+| Macedonian | Македонски |
+| Malay | Bahasa Melayu |
+| Marathi | मराठी |
+| Norwegian Bokmål | Norsk bokmål |
+| Persian | فارسی |
+| Polish | Polski |
+| Portuguese (Brazil) | Português (Brasil) |
+| Portuguese (Portugal) | Português (Portugal) |
+| Romanian | Română |
+| Russian | Русский |
+| Serbian | Српски |
+| Slovak | Slovenčina |
+| Slovenian | Slovenščina |
+| Spanish | Español |
+| Swahili | Kiswahili |
+| Swedish | Svenska |
+| Tamil | தமிழ் |
+| Telugu | తెలుగు |
+| Thai | ไทย |
+| Turkish | Türkçe |
+| Ukrainian | Українська |
+| Urdu | اردو |
+| Uzbek | Oʻzbekcha |
+| Vietnamese | Tiếng Việt |
+
+</details>
+
 ## For developers
 
 Written entirely in Kotlin. Rendering relies on [androidx.pdf](https://developer.android.com/jetpack/androidx/releases/pdf), Android's open source PDF library.
