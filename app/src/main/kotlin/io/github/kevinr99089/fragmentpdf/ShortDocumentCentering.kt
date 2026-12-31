@@ -27,7 +27,9 @@ class ShortDocumentCentering(private val view: PdfView) : ViewTreeObserver.OnPre
     }
 
     private fun allowedPosition(position: Int): Int {
-        val end = documentEnd?.let(view::pdfToViewPoint) ?: return position
+        val lastPage = documentEnd ?: return position
+        if (view.firstVisiblePage + view.visiblePagesCount <= lastPage.pageNum) return position
+        val end = view.pdfToViewPoint(lastPage) ?: return position
         val start = view.pdfToViewPoint(DOCUMENT_START) ?: return position
         val available = view.height - view.paddingTop - view.paddingBottom
         val freeSpace = available - (end.y - start.y)
