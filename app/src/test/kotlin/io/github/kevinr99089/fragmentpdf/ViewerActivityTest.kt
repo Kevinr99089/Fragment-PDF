@@ -417,12 +417,26 @@ class ViewerActivityTest {
             activity.showKeyboard(height = 0)
             assertEquals("Floating or closed", resting, searchBar.paddingBottom)
 
+            for (isDrawn in listOf(true, false)) {
+                activity.reader.onKeyboardStarted()
+                activity.showKeyboard(height = 500)
+                searchBar.translationY = -500f
+                if (isDrawn) {
+                    activity.drawFrame()
+                    assertEquals("Slow to start", 0f, searchBar.translationY)
+                }
+                assertEquals("Slow to start", resting, searchBar.paddingBottom)
+                activity.reader.onKeyboardStopped()
+                assertEquals("Stops without moving", -500f, searchBar.translationY)
+                assertEquals("Stops without moving", lifted, searchBar.paddingBottom)
+                activity.showKeyboard(height = 0)
+                searchBar.translationY = 0f
+            }
+
             activity.reader.onKeyboardStarted()
             activity.showKeyboard(height = 500)
-            assertEquals("Slow to start", resting, searchBar.paddingBottom)
             ShadowLooper.idleMainLooper(600, TimeUnit.MILLISECONDS)
             assertEquals("Never says it has stopped", lifted, searchBar.paddingBottom)
-            assertEquals("Never moved", -500f, searchBar.translationY)
         }
     }
 
