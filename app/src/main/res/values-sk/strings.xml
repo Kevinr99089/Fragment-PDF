@@ -7,6 +7,9 @@
     <string name="action_save_copy">Uložiť kópiu</string>
     <string name="action_print">Tlačiť</string>
     <string name="action_close">Zavrieť</string>
+    <string name="action_watermark">Pridať vodoznak</string>
+    <string name="watermark_hint">Text vodoznaku</string>
+    <string name="watermark_note">Zo strán sa stanú obrázky: vodoznak sa ťažšie odstraňuje, ale text sa už nedá kopírovať.</string>
     <string name="message_saved">Kópia bola uložená</string>
     <string name="error_save">Kópiu sa nepodarilo uložiť</string>
     <string name="error_share">Tento súbor sa odtiaľto nedá zdieľať</string>

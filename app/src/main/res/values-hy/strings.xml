@@ -7,6 +7,9 @@
     <string name="action_save_copy">Պահել պատճենը</string>
     <string name="action_print">Տպել</string>
     <string name="action_close">Փակել</string>
+    <string name="action_watermark">Ավելացնել ջրանիշ</string>
+    <string name="watermark_hint">Ջրանիշի տեքստը</string>
+    <string name="watermark_note">Էջերը դառնում են պատկերներ. ջրանիշն ավելի դժվար է հեռացնել, բայց տեքստն այլևս հնարավոր չէ պատճենել։</string>
     <string name="message_saved">Պատճենը պահվեց</string>
     <string name="error_save">Չհաջողվեց պահել պատճենը</string>
     <string name="error_share">Այս ֆայլով հնարավոր չէ կիսվել այստեղից</string>

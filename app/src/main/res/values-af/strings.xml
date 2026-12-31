@@ -7,6 +7,9 @@
     <string name="action_save_copy">Stoor ’n kopie</string>
     <string name="action_print">Druk</string>
     <string name="action_close">Maak toe</string>
+    <string name="action_watermark">Voeg ’n watermerk by</string>
+    <string name="watermark_hint">Watermerkteks</string>
+    <string name="watermark_note">Bladsye word beelde: die watermerk is moeiliker om te verwyder, maar die teks kan nie meer gekopieer word nie.</string>
     <string name="message_saved">Kopie is gestoor</string>
     <string name="error_save">Kon nie die kopie stoor nie</string>
     <string name="error_share">Hierdie lêer kan nie van hier af gedeel word nie</string>

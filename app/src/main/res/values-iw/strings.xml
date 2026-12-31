@@ -7,6 +7,9 @@
     <string name="action_save_copy">שמירת עותק</string>
     <string name="action_print">הדפסה</string>
     <string name="action_close">סגירה</string>
+    <string name="action_watermark">הוספת סימן מים</string>
+    <string name="watermark_hint">הטקסט של סימן המים</string>
+    <string name="watermark_note">הדפים הופכים לתמונות: קשה יותר להסיר את סימן המים, אבל אי אפשר עוד להעתיק את הטקסט.</string>
     <string name="message_saved">העותק נשמר</string>
     <string name="error_save">לא ניתן היה לשמור את העותק</string>
     <string name="error_share">לא ניתן לשתף את הקובץ מכאן</string>

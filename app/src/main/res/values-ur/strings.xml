@@ -7,6 +7,9 @@
     <string name="action_save_copy">ایک کاپی محفوظ کریں</string>
     <string name="action_print">پرنٹ کریں</string>
     <string name="action_close">بند کریں</string>
+    <string name="action_watermark">واٹر مارک شامل کریں</string>
+    <string name="watermark_hint">واٹر مارک کا متن</string>
+    <string name="watermark_note">صفحات تصاویر بن جاتے ہیں: واٹر مارک ہٹانا مشکل ہو جاتا ہے، لیکن متن مزید کاپی نہیں ہو سکتا۔</string>
     <string name="message_saved">کاپی محفوظ ہو گئی</string>
     <string name="error_save">کاپی محفوظ نہیں ہو سکی</string>
     <string name="error_share">اس فائل کا یہاں سے اشتراک نہیں کیا جا سکتا</string>

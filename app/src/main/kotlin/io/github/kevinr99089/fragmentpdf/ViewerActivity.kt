@@ -20,9 +20,9 @@ import androidx.activity.viewModels
 import androidx.annotation.StringRes
 import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsAnimationCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.doOnNextLayout
@@ -38,49 +38,29 @@ import com.google.android.material.R as MaterialR
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.snackbar.Snackbar
 import io.github.kevinr99089.fragmentpdf.databinding.ActivityViewerBinding
+import io.github.kevinr99089.fragmentpdf.pages.PreloadingDocument
+import io.github.kevinr99089.fragmentpdf.watermark.WatermarkSheet
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-class ViewerActivity : AppCompatActivity(), ReaderFragment.Host {
+class ViewerActivity : AppCompatActivity(), ReaderFragment.Host, WatermarkSheet.Host {
 
     private val viewModel: ViewerViewModel by viewModels()
     private lateinit var binding: ActivityViewerBinding
     private var pageCount = 0
     private var isImmersive = false
+    private var systemBars = Insets.NONE
+    private var keyboardHeight = 0
     private var loadingTimeout: Job? = null
 
     private val glassSurfaces: List<GlassLayout>
-        get() = listOf(binding.topBar, binding.navigationBar, binding.toolbarGlass, binding.searchGlass)
+        get() = listOf(binding.topBar, binding.navigationBar, binding.toolbarGlass, binding.searchGlass, binding.searchBar)
 
     private val reader: ReaderFragment by lazy { binding.reader.getFragment() }
 
     @VisibleForTesting
-    val keyboardFollower = object : WindowInsetsAnimationCompat.Callback(DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
-        private var current: WindowInsetsAnimationCompat? = null
-
-        override fun onPrepare(animation: WindowInsetsAnimationCompat) {
-            if (animation.typeMask and WindowInsetsCompat.Type.ime() == 0) return
-            current = animation
-            reader.onKeyboardStarted()
-        }
-
-        override fun onProgress(
-            insets: WindowInsetsCompat,
-            runningAnimations: List<WindowInsetsAnimationCompat>,
-        ): WindowInsetsCompat {
-            if (current in runningAnimations) {
-                reader.onKeyboardMoved(insets.getInsets(WindowInsetsCompat.Type.ime()).bottom)
-            }
-            return insets
-        }
-
-        override fun onEnd(animation: WindowInsetsAnimationCompat) {
-            if (animation != current) return
-            current = null
-            reader.onKeyboardStopped()
-        }
-    }
+    val keyboardFollower: KeyboardFollower by lazy { KeyboardFollower(binding.root, ::liftSearchBar) }
 
     private val saveCopy = registerForActivityResult(CreateDocument(PDF_MIME_TYPE)) { destination ->
         val source = intent.data
@@ -107,7 +87,6 @@ class ViewerActivity : AppCompatActivity(), ReaderFragment.Host {
 
         glassSurfaces.forEach { it.source = binding.glassSource }
         keepContentClearOfSystemBars()
-        ViewCompat.setWindowInsetsAnimationCallback(binding.root, keyboardFollower)
         binding.loadingIndicator.useStillShapeWithoutAnimations()
         connectActions()
         onBackPressedDispatcher.addCallback(this, closeSearchOnBack)
@@ -121,6 +100,15 @@ class ViewerActivity : AppCompatActivity(), ReaderFragment.Host {
         setIntent(intent)
         openDocument(intent)
     }
+
+    override val searchBar: ViewGroup
+        get() = binding.searchBar
+
+    override val openDocument: PreloadingDocument?
+        get() = reader.openDocument
+
+    override val currentPage: Int
+        get() = reader.currentPage
 
     override fun onLoadingStarted() = showLoading()
 
@@ -169,6 +157,7 @@ class ViewerActivity : AppCompatActivity(), ReaderFragment.Host {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { viewModel.document.collect(::showDocumentInfo) }
                 launch { viewModel.messages.collect(::showMessage) }
+                launch { viewModel.newDocuments.collect { startActivity(DocumentIntents.openHere(this@ViewerActivity, it)) } }
             }
         }
     }
@@ -176,6 +165,7 @@ class ViewerActivity : AppCompatActivity(), ReaderFragment.Host {
     private fun connectActions() {
         binding.actionClose.setOnClickListener { finish() }
         binding.actionSearch.setOnClickListener { startSearch() }
+        binding.actionWatermark.setOnClickListener { openWatermarkSheet() }
         binding.actionSaveCopy.setOnClickListener { chooseSaveLocation() }
         binding.actionShare.setOnDocumentClick { launchExternally(DocumentIntents.share(it, currentFileName())) }
         binding.actionOpenWith.setOnDocumentClick {
@@ -190,6 +180,11 @@ class ViewerActivity : AppCompatActivity(), ReaderFragment.Host {
         reader.isTextSearchActive = true
         updateBars()
         closeSearchOnBack.isEnabled = true
+    }
+
+    private fun openWatermarkSheet() {
+        if (supportFragmentManager.findFragmentByTag(WatermarkSheet.TAG) != null) return
+        WatermarkSheet().show(supportFragmentManager, WatermarkSheet.TAG)
     }
 
     private fun launchExternally(intent: Intent) {
@@ -236,7 +231,7 @@ class ViewerActivity : AppCompatActivity(), ReaderFragment.Host {
             ActivityManager.TaskDescription(label)
         }
 
-    private fun showMessage(@StringRes message: Int) {
+    override fun showMessage(@StringRes message: Int) {
         Snackbar.make(binding.content, message, Snackbar.LENGTH_LONG)
             .setAnchorView(binding.actions.takeIf { it.translationY == 0f })
             .setBackgroundTint(MaterialColors.getColor(binding.root, MaterialR.attr.colorSurfaceContainerHigh))
@@ -247,6 +242,7 @@ class ViewerActivity : AppCompatActivity(), ReaderFragment.Host {
     private fun showDocumentActions(search: Boolean, print: Boolean) {
         binding.searchGlass.isVisible = search
         binding.actionPrint.isVisible = print
+        binding.actionWatermark.isVisible = print
     }
 
     private fun showLoading() {
@@ -266,6 +262,7 @@ class ViewerActivity : AppCompatActivity(), ReaderFragment.Host {
 
     private fun updateBars() {
         placeBars()
+        showSearchBar()
         val isSearching = reader.isTextSearchActive
         showSystemBar(WindowInsetsCompat.Type.statusBars(), visible = !isImmersive && !isSearching)
         showSystemBar(WindowInsetsCompat.Type.navigationBars(), visible = !isImmersive || isSearching)
@@ -297,17 +294,50 @@ class ViewerActivity : AppCompatActivity(), ReaderFragment.Host {
             .withEndAction { view.isInvisible = translation != 0 }
     }
 
+    private fun showSearchBar() {
+        val isSearching = reader.isTextSearchActive
+        if (binding.searchBar.isVisible == isSearching) return
+        binding.searchBar.isVisible = isSearching
+        binding.searchBar.alpha = 0f
+        binding.searchBar.animate().alpha(1f).setDuration(FADE_MS)
+        reserveSpaceForPages()
+    }
+
+    private fun liftSearchBar(keyboardHeight: Int) {
+        binding.searchBar.translationY = minOf(systemBars.bottom - keyboardHeight, 0).toFloat()
+        binding.searchBar.invalidate()
+    }
+
+    private fun reserveSpaceForPages() {
+        val searchBar = binding.searchBar
+        val controls = maxOf(systemBars.bottom, keyboardHeight)
+        val searchSpace = if (searchBar.isVisible) searchBar.height + 2 * resources.getDimensionPixelSize(R.dimen.search_bar_margin) else 0
+        reader.keepClear(
+            above = systemBars.top + resources.getDimensionPixelSize(R.dimen.top_bar_height),
+            below = if (searchBar.isVisible) controls + searchSpace else systemBars.bottom,
+        )
+    }
+
     private fun keepContentClearOfSystemBars() {
+        binding.searchBar.keepInsetsFromContent()
+        binding.searchBar.addOnLayoutChangeListener { bar, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if (bottom - top != oldBottom - oldTop) bar.post(::reserveSpaceForPages)
+        }
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
             val bars = insets.getInsetsIgnoringVisibility(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
             )
-            val keyboard = insets.getInsets(WindowInsetsCompat.Type.ime())
+            systemBars = bars
+            keyboardHeight = insets.keyboardHeight
             view.updatePadding(left = bars.left, right = bars.right)
             binding.topBar.updatePadding(top = bars.top)
             binding.navigationBar.updateLayoutParams { height = bars.bottom }
             binding.actions.updateLayoutParams<ViewGroup.MarginLayoutParams> { bottomMargin = bars.bottom }
-            reader.setSystemBars(bars.top, bars.bottom, keyboard.bottom)
+            binding.searchBar.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                bottomMargin = bars.bottom + resources.getDimensionPixelSize(R.dimen.search_bar_margin)
+            }
+            keyboardFollower.onInsetsChanged(insets)
+            reserveSpaceForPages()
             view.doOnNextLayout { placeBars() }
             insets
         }

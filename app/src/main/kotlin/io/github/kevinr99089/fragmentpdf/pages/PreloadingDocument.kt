@@ -32,6 +32,8 @@ class PreloadingDocument(
         preloader.zoom = zoom
     }
 
+    suspend fun drawPage(page: Int, size: Size): Bitmap = document.getPageBitmapSource(page).use { it.getBitmap(size) }
+
     override suspend fun getPageInfo(pageNumber: Int): PageInfo =
         getPageInfo(pageNumber, PdfDocument.PAGE_INFO_EXCLUDE_FORM_WIDGETS)
 

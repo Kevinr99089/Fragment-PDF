@@ -7,6 +7,10 @@
     <string name="action_save_copy">Save a copy</string>
     <string name="action_print">Print</string>
     <string name="action_close">Close</string>
+    <string name="action_watermark">Add a watermark</string>
+    <string name="watermark_hint">Watermark text</string>
+    <string name="watermark_note">Pages become images: the watermark is harder to remove, but the text can’t be copied anymore.</string>
+    <string name="watermark_progress" translatable="false">%1$d / %2$d</string>
     <string name="message_saved">Copy saved</string>
     <string name="error_save">The copy couldn’t be saved</string>
     <string name="error_share">This file can’t be shared from here</string>

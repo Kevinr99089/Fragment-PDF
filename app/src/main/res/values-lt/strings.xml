@@ -7,6 +7,9 @@
     <string name="action_save_copy">Išsaugoti kopiją</string>
     <string name="action_print">Spausdinti</string>
     <string name="action_close">Uždaryti</string>
+    <string name="action_watermark">Pridėti vandens ženklą</string>
+    <string name="watermark_hint">Vandens ženklo tekstas</string>
+    <string name="watermark_note">Puslapiai tampa vaizdais: vandens ženklą sunkiau pašalinti, bet teksto nebegalima kopijuoti.</string>
     <string name="message_saved">Kopija išsaugota</string>
     <string name="error_save">Nepavyko išsaugoti kopijos</string>
     <string name="error_share">Šio failo negalima bendrinti iš čia</string>

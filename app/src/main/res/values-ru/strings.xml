@@ -7,6 +7,9 @@
     <string name="action_save_copy">Сохранить копию</string>
     <string name="action_print">Печать</string>
     <string name="action_close">Закрыть</string>
+    <string name="action_watermark">Добавить водяной знак</string>
+    <string name="watermark_hint">Текст водяного знака</string>
+    <string name="watermark_note">Страницы станут изображениями: водяной знак труднее удалить, но текст больше нельзя скопировать.</string>
     <string name="message_saved">Копия сохранена</string>
     <string name="error_save">Не удалось сохранить копию</string>
     <string name="error_share">Этим файлом нельзя поделиться отсюда</string>

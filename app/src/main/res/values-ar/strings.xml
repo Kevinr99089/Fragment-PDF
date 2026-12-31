@@ -7,6 +7,9 @@
     <string name="action_save_copy">حفظ نسخة</string>
     <string name="action_print">طباعة</string>
     <string name="action_close">إغلاق</string>
+    <string name="action_watermark">إضافة علامة مائية</string>
+    <string name="watermark_hint">نص العلامة المائية</string>
+    <string name="watermark_note">تتحول الصفحات إلى صور: تصبح إزالة العلامة المائية أصعب، لكن لا يمكن نسخ النص بعد ذلك.</string>
     <string name="message_saved">تم حفظ النسخة</string>
     <string name="error_save">تعذّر حفظ النسخة</string>
     <string name="error_share">لا يمكن مشاركة هذا الملف من هنا</string>

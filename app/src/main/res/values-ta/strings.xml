@@ -7,6 +7,9 @@
     <string name="action_save_copy">நகலைச் சேமி</string>
     <string name="action_print">அச்சிடு</string>
     <string name="action_close">மூடு</string>
+    <string name="action_watermark">வாட்டர்மார்க்கைச் சேர்</string>
+    <string name="watermark_hint">வாட்டர்மார்க் உரை</string>
+    <string name="watermark_note">பக்கங்கள் படங்களாக மாறும்: வாட்டர்மார்க்கை நீக்குவது கடினமாகும், ஆனால் உரையை இனி நகலெடுக்க முடியாது.</string>
     <string name="message_saved">நகல் சேமிக்கப்பட்டது</string>
     <string name="error_save">நகலைச் சேமிக்க முடியவில்லை</string>
     <string name="error_share">இந்த ஃபைலை இங்கிருந்து பகிர முடியாது</string>

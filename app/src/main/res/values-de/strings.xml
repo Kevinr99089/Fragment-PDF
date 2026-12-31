@@ -7,6 +7,9 @@
     <string name="action_save_copy">Kopie speichern</string>
     <string name="action_print">Drucken</string>
     <string name="action_close">Schließen</string>
+    <string name="action_watermark">Wasserzeichen hinzufügen</string>
+    <string name="watermark_hint">Text des Wasserzeichens</string>
+    <string name="watermark_note">Die Seiten werden zu Bildern: Das Wasserzeichen lässt sich schwerer entfernen, der Text aber nicht mehr kopieren.</string>
     <string name="message_saved">Kopie gespeichert</string>
     <string name="error_save">Die Kopie konnte nicht gespeichert werden</string>
     <string name="error_share">Diese Datei kann von hier aus nicht geteilt werden</string>

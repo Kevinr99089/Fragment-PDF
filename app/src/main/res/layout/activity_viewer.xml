@@ -133,7 +133,7 @@
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/action_share"
                             style="@style/Widget.Material3.FloatingToolbar.IconButton"
-                            android:layout_width="wrap_content"
+                            android:layout_width="@dimen/toolbar_button_width"
                             android:layout_height="wrap_content"
                             android:contentDescription="@string/action_share"
                             android:tooltipText="@string/action_share"
@@ -144,7 +144,7 @@
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/action_save_copy"
                             style="@style/Widget.Material3.FloatingToolbar.IconButton"
-                            android:layout_width="wrap_content"
+                            android:layout_width="@dimen/toolbar_button_width"
                             android:layout_height="wrap_content"
                             android:contentDescription="@string/action_save_copy"
                             android:tooltipText="@string/action_save_copy"
@@ -153,9 +153,20 @@
                             app:iconTint="?attr/colorOnSurface" />
 
                         <com.google.android.material.button.MaterialButton
+                            android:id="@+id/action_watermark"
+                            style="@style/Widget.Material3.FloatingToolbar.IconButton"
+                            android:layout_width="@dimen/toolbar_button_width"
+                            android:layout_height="wrap_content"
+                            android:contentDescription="@string/action_watermark"
+                            android:tooltipText="@string/action_watermark"
+                            app:backgroundTint="@android:color/transparent"
+                            app:icon="@drawable/ic_watermark"
+                            app:iconTint="?attr/colorOnSurface" />
+
+                        <com.google.android.material.button.MaterialButton
                             android:id="@+id/action_print"
                             style="@style/Widget.Material3.FloatingToolbar.IconButton"
-                            android:layout_width="wrap_content"
+                            android:layout_width="@dimen/toolbar_button_width"
                             android:layout_height="wrap_content"
                             android:contentDescription="@string/action_print"
                             android:tooltipText="@string/action_print"
@@ -166,7 +177,7 @@
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/action_open_with"
                             style="@style/Widget.Material3.FloatingToolbar.IconButton"
-                            android:layout_width="wrap_content"
+                            android:layout_width="@dimen/toolbar_button_width"
                             android:layout_height="wrap_content"
                             android:contentDescription="@string/action_open_with"
                             android:tooltipText="@string/action_open_with"
@@ -203,5 +214,18 @@
                     app:iconTint="?attr/colorOnPrimaryContainer" />
             </io.github.kevinr99089.fragmentpdf.GlassLayout>
         </LinearLayout>
+
+        <io.github.kevinr99089.fragmentpdf.GlassLayout
+            android:id="@+id/search_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:layout_marginHorizontal="@dimen/search_bar_margin"
+            android:clickable="true"
+            android:focusable="false"
+            android:padding="4dp"
+            android:visibility="gone"
+            app:glassCornerRadius="28dp"
+            app:glassTint="@color/glass_search" />
     </FrameLayout>
 </FrameLayout>

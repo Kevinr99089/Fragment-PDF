@@ -7,6 +7,9 @@
     <string name="action_save_copy">Lưu bản sao</string>
     <string name="action_print">In</string>
     <string name="action_close">Đóng</string>
+    <string name="action_watermark">Thêm hình mờ</string>
+    <string name="watermark_hint">Nội dung hình mờ</string>
+    <string name="watermark_note">Các trang trở thành hình ảnh: hình mờ khó xóa hơn, nhưng không thể sao chép văn bản nữa.</string>
     <string name="message_saved">Đã lưu bản sao</string>
     <string name="error_save">Không thể lưu bản sao</string>
     <string name="error_share">Không thể chia sẻ tệp này từ đây</string>

@@ -7,6 +7,9 @@
     <string name="action_save_copy">Ruaj një kopje</string>
     <string name="action_print">Printo</string>
     <string name="action_close">Mbyll</string>
+    <string name="action_watermark">Shto një filigran</string>
+    <string name="watermark_hint">Teksti i filigranit</string>
+    <string name="watermark_note">Faqet bëhen imazhe: filigrani hiqet më vështirë, por teksti nuk mund të kopjohet më.</string>
     <string name="message_saved">Kopja u ruajt</string>
     <string name="error_save">Kopja nuk mund të ruhej</string>
     <string name="error_share">Ky skedar nuk mund të ndahet nga këtu</string>

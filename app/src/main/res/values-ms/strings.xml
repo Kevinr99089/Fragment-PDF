@@ -7,6 +7,9 @@
     <string name="action_save_copy">Simpan salinan</string>
     <string name="action_print">Cetak</string>
     <string name="action_close">Tutup</string>
+    <string name="action_watermark">Tambah tera air</string>
+    <string name="watermark_hint">Teks tera air</string>
+    <string name="watermark_note">Halaman menjadi imej: tera air lebih sukar dibuang, tetapi teks tidak boleh disalin lagi.</string>
     <string name="message_saved">Salinan disimpan</string>
     <string name="error_save">Salinan tidak dapat disimpan</string>
     <string name="error_share">Fail ini tidak dapat dikongsi dari sini</string>

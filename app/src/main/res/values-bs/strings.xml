@@ -7,6 +7,9 @@
     <string name="action_save_copy">Sačuvaj kopiju</string>
     <string name="action_print">Štampaj</string>
     <string name="action_close">Zatvori</string>
+    <string name="action_watermark">Dodaj vodeni žig</string>
+    <string name="watermark_hint">Tekst vodenog žiga</string>
+    <string name="watermark_note">Stranice postaju slike: vodeni žig je teže ukloniti, ali se tekst više ne može kopirati.</string>
     <string name="message_saved">Kopija je sačuvana</string>
     <string name="error_save">Kopiju nije moguće sačuvati</string>
     <string name="error_share">Ovaj fajl nije moguće dijeliti odavde</string>

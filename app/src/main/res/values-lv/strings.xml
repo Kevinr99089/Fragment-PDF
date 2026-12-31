@@ -7,6 +7,9 @@
     <string name="action_save_copy">Saglabāt kopiju</string>
     <string name="action_print">Drukāt</string>
     <string name="action_close">Aizvērt</string>
+    <string name="action_watermark">Pievienot ūdenszīmi</string>
+    <string name="watermark_hint">Ūdenszīmes teksts</string>
+    <string name="watermark_note">Lapas kļūst par attēliem: ūdenszīmi ir grūtāk noņemt, taču tekstu vairs nevar kopēt.</string>
     <string name="message_saved">Kopija saglabāta</string>
     <string name="error_save">Kopiju neizdevās saglabāt</string>
     <string name="error_share">Šo failu nevar kopīgot no šejienes</string>

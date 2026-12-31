@@ -7,6 +7,9 @@
     <string name="action_save_copy">Kopyasını kaydet</string>
     <string name="action_print">Yazdır</string>
     <string name="action_close">Kapat</string>
+    <string name="action_watermark">Filigran ekle</string>
+    <string name="watermark_hint">Filigran metni</string>
+    <string name="watermark_note">Sayfalar resme dönüşür: Filigranı kaldırmak zorlaşır, ancak metin artık kopyalanamaz.</string>
     <string name="message_saved">Kopya kaydedildi</string>
     <string name="error_save">Kopya kaydedilemedi</string>
     <string name="error_share">Bu dosya buradan paylaşılamıyor</string>

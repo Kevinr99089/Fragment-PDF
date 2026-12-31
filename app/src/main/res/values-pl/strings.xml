@@ -7,6 +7,9 @@
     <string name="action_save_copy">Zapisz kopię</string>
     <string name="action_print">Drukuj</string>
     <string name="action_close">Zamknij</string>
+    <string name="action_watermark">Dodaj znak wodny</string>
+    <string name="watermark_hint">Tekst znaku wodnego</string>
+    <string name="watermark_note">Strony stają się obrazami: znak wodny trudniej usunąć, ale tekstu nie można już kopiować.</string>
     <string name="message_saved">Zapisano kopię</string>
     <string name="error_save">Nie udało się zapisać kopii</string>
     <string name="error_share">Nie można stąd udostępnić tego pliku</string>

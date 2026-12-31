@@ -7,10 +7,11 @@
 <p align="center"><b><a href="../../releases/latest/download/Fragment-PDF.apk">⬇️ Download / Télécharger</a></b></p>
 
 <p align="center">
-  <img src="docs/start.png" width="195" alt="A PDF opened in Fragment PDF">
-  <img src="docs/reading.png" width="195" alt="Frosted glass bars over the document">
-  <img src="docs/selection.png" width="195" alt="Selecting text">
-  <img src="docs/search.png" width="195" alt="Searching for a word">
+  <img src="docs/start.png" width="160" alt="A PDF opened in Fragment PDF">
+  <img src="docs/reading.png" width="160" alt="Frosted glass bars over the document">
+  <img src="docs/selection.png" width="160" alt="Selecting text">
+  <img src="docs/search.png" width="160" alt="Searching for a word">
+  <img src="docs/watermark.png" width="160" alt="Adding a watermark">
 </p>
 
 ## Choose your language
@@ -25,6 +26,7 @@ Fragment PDF opens your PDFs on Android, then gets out of the way. No icon, no a
 - Zoom, fast scrolling, full screen while reading
 - Select and copy text, search, clickable links
 - Share, print, save a copy, open in another app
+- Add a watermark to every page, to protect the documents you send
 - Password-protected PDFs
 - Material 3 design in your system colors, on a pure black background
 - 61 languages
@@ -54,6 +56,7 @@ Fragment PDF ouvre vos PDF sur Android, puis se fait oublier. Pas d'icône, pas 
 - Zoom, défilement rapide, plein écran pendant la lecture
 - Sélection et copie du texte, recherche, liens cliquables
 - Partage, impression, enregistrement d'une copie, ouverture dans une autre application
+- Ajout d'un filigrane sur toutes les pages, pour protéger les documents que vous envoyez
 - PDF protégés par mot de passe
 - Design Material 3 aux couleurs de votre système, sur fond noir pur
 - 61 langues
@@ -83,6 +86,7 @@ Fragment PDF 可在 Android 上打开 PDF，用完即隐。没有图标、无需
 - 缩放、快速滚动、阅读时全屏
 - 选择和复制文字、搜索、可点击的链接
 - 分享、打印、保存副本、用其他应用打开
+- 为每一页添加水印，保护您发送的文件
 - 支持受密码保护的 PDF
 - 采用系统配色的 Material 3 设计，纯黑背景
 - 61 种语言
@@ -114,6 +118,7 @@ Fragment PDF abre sus PDF en Android y luego desaparece. Sin icono, sin cuenta, 
 - Zoom, desplazamiento rápido, pantalla completa durante la lectura
 - Selección y copia de texto, búsqueda, enlaces
 - Compartir, imprimir, guardar una copia, abrir en otra aplicación
+- Marca de agua en todas las páginas, para proteger los documentos que envía
 - PDF protegidos con contraseña
 - Diseño Material 3 con los colores de su sistema, sobre fondo negro puro
 - 61 idiomas
@@ -145,6 +150,7 @@ O Fragment PDF abre seus PDFs no Android e depois some. Sem ícone, sem conta, s
 - Zoom, rolagem rápida, tela cheia durante a leitura
 - Seleção e cópia de texto, busca, links clicáveis
 - Compartilhar, imprimir, salvar uma cópia, abrir em outro app
+- Marca d’água em todas as páginas, para proteger os documentos que você envia
 - PDFs protegidos por senha
 - Design Material 3 com as cores do seu sistema, em fundo preto puro
 - 61 idiomas
@@ -176,6 +182,7 @@ Fragment PDF öffnet Ihre PDFs unter Android und hält sich dann zurück. Kein S
 - Zoom, schnelles Scrollen, Vollbild beim Lesen
 - Text auswählen und kopieren, Suche, anklickbare Links
 - Teilen, Drucken, Kopie speichern, in einer anderen App öffnen
+- Wasserzeichen auf allen Seiten, um versendete Dokumente zu schützen
 - Passwortgeschützte PDFs
 - Material-3-Design in Ihren Systemfarben auf rein schwarzem Hintergrund
 - 61 Sprachen
@@ -207,6 +214,7 @@ Fragment PDF открывает PDF на Android и не мешает. Без з
 - Масштабирование, быстрая прокрутка, полноэкранный режим при чтении
 - Выделение и копирование текста, поиск, ссылки
 - Отправка, печать, сохранение копии, открытие в другом приложении
+- Водяной знак на всех страницах для защиты отправляемых документов
 - PDF, защищённые паролем
 - Дизайн Material 3 в цветах вашей системы на чисто чёрном фоне
 - 61 язык
@@ -238,6 +246,7 @@ Fragment PDF は Android で PDF を開き、読み終われば姿を消しま�
 - ズーム、高速スクロール、閲覧中の全画面表示
 - テキストの選択とコピー、検索、リンク
 - 共有、印刷、コピーの保存、別のアプリで開く
+- 全ページに透かしを追加し、送付する書類を保護
 - パスワードで保護された PDF
 - システムの配色に合わせた Material 3 デザインと真っ黒な背景
 - 61 言語

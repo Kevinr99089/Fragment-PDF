@@ -7,6 +7,9 @@
     <string name="action_save_copy">Shrani kopijo</string>
     <string name="action_print">Natisni</string>
     <string name="action_close">Zapri</string>
+    <string name="action_watermark">Dodaj vodni žig</string>
+    <string name="watermark_hint">Besedilo vodnega žiga</string>
+    <string name="watermark_note">Strani postanejo slike: vodni žig je težje odstraniti, vendar besedila ni več mogoče kopirati.</string>
     <string name="message_saved">Kopija je shranjena</string>
     <string name="error_save">Kopije ni bilo mogoče shraniti</string>
     <string name="error_share">Te datoteke ni mogoče deliti od tukaj</string>

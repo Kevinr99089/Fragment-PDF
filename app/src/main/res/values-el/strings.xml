@@ -7,6 +7,9 @@
     <string name="action_save_copy">Αποθήκευση αντιγράφου</string>
     <string name="action_print">Εκτύπωση</string>
     <string name="action_close">Κλείσιμο</string>
+    <string name="action_watermark">Προσθήκη υδατογραφήματος</string>
+    <string name="watermark_hint">Κείμενο υδατογραφήματος</string>
+    <string name="watermark_note">Οι σελίδες γίνονται εικόνες: το υδατογράφημα αφαιρείται πιο δύσκολα, αλλά το κείμενο δεν αντιγράφεται πλέον.</string>
     <string name="message_saved">Το αντίγραφο αποθηκεύτηκε</string>
     <string name="error_save">Δεν ήταν δυνατή η αποθήκευση του αντιγράφου</string>
     <string name="error_share">Δεν είναι δυνατή η κοινοποίηση αυτού του αρχείου από εδώ</string>

@@ -7,6 +7,9 @@
     <string name="action_save_copy">Hifadhi nakala</string>
     <string name="action_print">Chapisha</string>
     <string name="action_close">Funga</string>
+    <string name="action_watermark">Ongeza alama maji</string>
+    <string name="watermark_hint">Maandishi ya alama maji</string>
+    <string name="watermark_note">Kurasa zinakuwa picha: ni vigumu zaidi kuondoa alama maji, lakini maandishi hayawezi kunakiliwa tena.</string>
     <string name="message_saved">Nakala imehifadhiwa</string>
     <string name="error_save">Imeshindwa kuhifadhi nakala</string>
     <string name="error_share">Faili hii haiwezi kushirikiwa kutoka hapa</string>

@@ -28,6 +28,11 @@ object DocumentIntents {
             )
     }
 
+    fun openHere(context: Context, uri: Uri): Intent = Intent(context, ViewerActivity::class.java)
+        .setAction(Intent.ACTION_VIEW)
+        .setDataAndType(uri, PDF_MIME_TYPE)
+        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+
     private fun Intent.grantRead(uri: Uri, label: String): Intent = apply {
         clipData = ClipData.newRawUri(label, uri)
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)

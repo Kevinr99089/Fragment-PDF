@@ -7,6 +7,9 @@
     <string name="action_save_copy">Salva una copia</string>
     <string name="action_print">Stampa</string>
     <string name="action_close">Chiudi</string>
+    <string name="action_watermark">Aggiungi una filigrana</string>
+    <string name="watermark_hint">Testo della filigrana</string>
+    <string name="watermark_note">Le pagine diventano immagini: la filigrana è più difficile da rimuovere, ma il testo non può più essere copiato.</string>
     <string name="message_saved">Copia salvata</string>
     <string name="error_save">Impossibile salvare la copia</string>
     <string name="error_share">Impossibile condividere questo file da qui</string>

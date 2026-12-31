@@ -7,6 +7,9 @@
     <string name="action_save_copy">儲存副本</string>
     <string name="action_print">列印</string>
     <string name="action_close">關閉</string>
+    <string name="action_watermark">加入浮水印</string>
+    <string name="watermark_hint">浮水印文字</string>
+    <string name="watermark_note">頁面會變成圖片：浮水印更難移除，但文字無法再複製。</string>
     <string name="message_saved">已儲存副本</string>
     <string name="error_save">無法儲存副本</string>
     <string name="error_share">無法從這裡分享此檔案</string>

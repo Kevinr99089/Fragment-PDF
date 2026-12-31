@@ -7,6 +7,9 @@
     <string name="action_save_copy">ذخیره یک کپی</string>
     <string name="action_print">چاپ</string>
     <string name="action_close">بستن</string>
+    <string name="action_watermark">افزودن واترمارک</string>
+    <string name="watermark_hint">متن واترمارک</string>
+    <string name="watermark_note">صفحه‌ها به تصویر تبدیل می‌شوند: حذف واترمارک دشوارتر است، اما دیگر نمی‌توان متن را کپی کرد.</string>
     <string name="message_saved">کپی ذخیره شد</string>
     <string name="error_save">کپی ذخیره نشد</string>
     <string name="error_share">نمی‌توان این فایل را از اینجا هم‌رسانی کرد</string>

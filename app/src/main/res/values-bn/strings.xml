@@ -7,6 +7,9 @@
     <string name="action_save_copy">একটি কপি সেভ করুন</string>
     <string name="action_print">প্রিন্ট করুন</string>
     <string name="action_close">বন্ধ করুন</string>
+    <string name="action_watermark">জলছাপ যোগ করুন</string>
+    <string name="watermark_hint">জলছাপের লেখা</string>
+    <string name="watermark_note">পৃষ্ঠাগুলো ছবিতে পরিণত হয়: জলছাপ সরানো কঠিন হয়, কিন্তু লেখা আর কপি করা যায় না।</string>
     <string name="message_saved">কপি সেভ হয়েছে</string>
     <string name="error_save">কপি সেভ করা যায়নি</string>
     <string name="error_share">এই ফাইলটি এখান থেকে শেয়ার করা যাবে না</string>

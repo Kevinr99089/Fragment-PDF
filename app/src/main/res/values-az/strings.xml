@@ -7,6 +7,9 @@
     <string name="action_save_copy">Nüsxəni saxla</string>
     <string name="action_print">Çap et</string>
     <string name="action_close">Bağla</string>
+    <string name="action_watermark">Su nişanı əlavə et</string>
+    <string name="watermark_hint">Su nişanının mətni</string>
+    <string name="watermark_note">Səhifələr şəkilə çevrilir: su nişanını silmək çətinləşir, lakin mətni artıq kopyalamaq olmur.</string>
     <string name="message_saved">Nüsxə saxlanıldı</string>
     <string name="error_save">Nüsxəni saxlamaq mümkün olmadı</string>
     <string name="error_share">Bu faylı buradan paylaşmaq mümkün deyil</string>

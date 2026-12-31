@@ -7,6 +7,9 @@
     <string name="action_save_copy">Nusxasini saqlash</string>
     <string name="action_print">Chop etish</string>
     <string name="action_close">Yopish</string>
+    <string name="action_watermark">Suv belgisi qoʻshish</string>
+    <string name="watermark_hint">Suv belgisi matni</string>
+    <string name="watermark_note">Sahifalar rasmga aylanadi: suv belgisini olib tashlash qiyinlashadi, lekin matnni endi nusxalab boʻlmaydi.</string>
     <string name="message_saved">Nusxa saqlandi</string>
     <string name="error_save">Nusxani saqlab bo‘lmadi</string>
     <string name="error_share">Bu faylni shu yerdan ulashib bo‘lmaydi</string>

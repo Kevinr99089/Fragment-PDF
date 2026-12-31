@@ -7,6 +7,9 @@
     <string name="action_save_copy">Захаваць копію</string>
     <string name="action_print">Друк</string>
     <string name="action_close">Закрыць</string>
+    <string name="action_watermark">Дадаць вадзяны знак</string>
+    <string name="watermark_hint">Тэкст вадзянога знака</string>
+    <string name="watermark_note">Старонкі становяцца выявамі: вадзяны знак цяжэй выдаліць, але тэкст больш нельга скапіяваць.</string>
     <string name="message_saved">Копія захавана</string>
     <string name="error_save">Не ўдалося захаваць копію</string>
     <string name="error_share">Гэты файл нельга абагуліць адсюль</string>

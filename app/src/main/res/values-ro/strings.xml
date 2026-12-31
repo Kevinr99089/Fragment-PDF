@@ -7,6 +7,9 @@
     <string name="action_save_copy">Salvează o copie</string>
     <string name="action_print">Printează</string>
     <string name="action_close">Închide</string>
+    <string name="action_watermark">Adaugă un filigran</string>
+    <string name="watermark_hint">Textul filigranului</string>
+    <string name="watermark_note">Paginile devin imagini: filigranul este mai greu de eliminat, dar textul nu mai poate fi copiat.</string>
     <string name="message_saved">Copia a fost salvată</string>
     <string name="error_save">Copia nu a putut fi salvată</string>
     <string name="error_share">Acest fișier nu poate fi distribuit de aici</string>

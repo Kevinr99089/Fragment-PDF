@@ -7,6 +7,9 @@
     <string name="action_save_copy">एक कॉपी सेव करें</string>
     <string name="action_print">प्रिंट करें</string>
     <string name="action_close">बंद करें</string>
+    <string name="action_watermark">वॉटरमार्क जोड़ें</string>
+    <string name="watermark_hint">वॉटरमार्क का टेक्स्ट</string>
+    <string name="watermark_note">पेज इमेज बन जाते हैं: वॉटरमार्क हटाना मुश्किल होता है, लेकिन टेक्स्ट कॉपी नहीं किया जा सकता.</string>
     <string name="message_saved">कॉपी सेव हो गई</string>
     <string name="error_save">कॉपी सेव नहीं हो सकी</string>
     <string name="error_share">इस फ़ाइल को यहां से शेयर नहीं किया जा सकता</string>

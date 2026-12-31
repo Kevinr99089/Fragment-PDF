@@ -7,6 +7,9 @@
     <string name="action_save_copy">Spara en kopia</string>
     <string name="action_print">Skriv ut</string>
     <string name="action_close">Stäng</string>
+    <string name="action_watermark">Lägg till en vattenstämpel</string>
+    <string name="watermark_hint">Vattenstämpelns text</string>
+    <string name="watermark_note">Sidorna blir bilder: vattenstämpeln är svårare att ta bort, men texten kan inte längre kopieras.</string>
     <string name="message_saved">Kopian har sparats</string>
     <string name="error_save">Det gick inte att spara kopian</string>
     <string name="error_share">Filen kan inte delas härifrån</string>

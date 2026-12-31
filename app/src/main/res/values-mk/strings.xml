@@ -7,6 +7,9 @@
     <string name="action_save_copy">Зачувај копија</string>
     <string name="action_print">Печати</string>
     <string name="action_close">Затвори</string>
+    <string name="action_watermark">Додај воден жиг</string>
+    <string name="watermark_hint">Текст на водениот жиг</string>
+    <string name="watermark_note">Страниците стануваат слики: водениот жиг потешко се отстранува, но текстот повеќе не може да се копира.</string>
     <string name="message_saved">Копијата е зачувана</string>
     <string name="error_save">Копијата не може да се зачува</string>
     <string name="error_share">Датотекава не може да се сподели оттука</string>

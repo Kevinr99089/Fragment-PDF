@@ -7,6 +7,9 @@
     <string name="action_save_copy">Запазване на копие</string>
     <string name="action_print">Отпечатване</string>
     <string name="action_close">Затваряне</string>
+    <string name="action_watermark">Добавяне на воден знак</string>
+    <string name="watermark_hint">Текст на водния знак</string>
+    <string name="watermark_note">Страниците стават изображения: водният знак се премахва по-трудно, но текстът вече не може да се копира.</string>
     <string name="message_saved">Копието е запазено</string>
     <string name="error_save">Копието не можа да бъде запазено</string>
     <string name="error_share">Този файл не може да бъде споделен оттук</string>

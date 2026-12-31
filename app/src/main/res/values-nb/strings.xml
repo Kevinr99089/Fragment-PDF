@@ -7,6 +7,9 @@
     <string name="action_save_copy">Lagre en kopi</string>
     <string name="action_print">Skriv ut</string>
     <string name="action_close">Lukk</string>
+    <string name="action_watermark">Legg til et vannmerke</string>
+    <string name="watermark_hint">Vannmerkets tekst</string>
+    <string name="watermark_note">Sidene blir til bilder: Vannmerket er vanskeligere å fjerne, men teksten kan ikke lenger kopieres.</string>
     <string name="message_saved">Kopien er lagret</string>
     <string name="error_save">Kunne ikke lagre kopien</string>
     <string name="error_share">Filen kan ikke deles herfra</string>

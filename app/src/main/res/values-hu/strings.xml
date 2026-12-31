@@ -7,6 +7,9 @@
     <string name="action_save_copy">Másolat mentése</string>
     <string name="action_print">Nyomtatás</string>
     <string name="action_close">Bezárás</string>
+    <string name="action_watermark">Vízjel hozzáadása</string>
+    <string name="watermark_hint">A vízjel szövege</string>
+    <string name="watermark_note">Az oldalak képekké alakulnak: a vízjelet nehezebb eltávolítani, de a szöveg többé nem másolható.</string>
     <string name="message_saved">Másolat elmentve</string>
     <string name="error_save">Nem sikerült menteni a másolatot</string>
     <string name="error_share">Ez a fájl innen nem osztható meg</string>

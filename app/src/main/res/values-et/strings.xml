@@ -7,6 +7,9 @@
     <string name="action_save_copy">Salvesta koopia</string>
     <string name="action_print">Prindi</string>
     <string name="action_close">Sule</string>
+    <string name="action_watermark">Lisa vesimärk</string>
+    <string name="watermark_hint">Vesimärgi tekst</string>
+    <string name="watermark_note">Lehtedest saavad pildid: vesimärki on raskem eemaldada, kuid teksti ei saa enam kopeerida.</string>
     <string name="message_saved">Koopia salvestati</string>
     <string name="error_save">Koopiat ei saanud salvestada</string>
     <string name="error_share">Seda faili ei saa siit jagada</string>

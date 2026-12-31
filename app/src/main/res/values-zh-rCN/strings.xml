@@ -7,6 +7,9 @@
     <string name="action_save_copy">保存副本</string>
     <string name="action_print">打印</string>
     <string name="action_close">关闭</string>
+    <string name="action_watermark">添加水印</string>
+    <string name="watermark_hint">水印文字</string>
+    <string name="watermark_note">页面会变成图片：水印更难去除，但文字无法再复制。</string>
     <string name="message_saved">副本已保存</string>
     <string name="error_save">无法保存副本</string>
     <string name="error_share">无法从此处分享该文件</string>

@@ -358,85 +358,99 @@ class ViewerActivityTest {
             assertEquals(view.freeSpaceAbove(), view.freeSpaceBelow(), 3f)
             activity.action(R.id.action_search).performClick()
             activity.settle()
-            val navigationBarHeight = activity.navigationBar.height
-            activity.showKeyboard(height = 160)
+            val restingSpace = view.paddingBottom
+            activity.showKeyboard(height = 120)
             activity.settle()
-            assertTrue(view.paddingBottom > 160)
+            assertTrue(view.paddingBottom >= restingSpace)
             assertEquals(view.freeSpaceAbove(), view.freeSpaceBelow(), 3f)
             assertEquals(0f, activity.navigationBar.translationY)
             activity.showKeyboard(height = 0)
             activity.settle()
-            assertEquals(navigationBarHeight, view.paddingBottom)
+            assertEquals(restingSpace, view.paddingBottom)
             assertEquals(view.freeSpaceAbove(), view.freeSpaceBelow(), 3f)
         }
     }
 
     @Test
     @Config(qualifiers = "w360dp-h780dp-xhdpi")
-    fun `keeps the search bar above the navigation bar until the keyboard covers it`() {
+    fun `lifts the search bar with every kind of keyboard`() {
         FakePdfEngine(pageCount = 1).install(context)
         launch { activity ->
             waitForDocument(activity)
             activity.action(R.id.action_search).performClick()
             activity.settle()
-            val searchBar = activity.findViewById<View>(androidx.pdf.R.id.searchViewContainer).parent as View
-            val resting = searchBar.paddingBottom
+            val searchBar = activity.searchBar
             val navigationBarHeight = activity.navigationBar.height
-            activity.reader.onKeyboardStarted()
+            assertEquals(56 * activity.resources.displayMetrics.density, searchBar.height.toFloat(), 1f)
+            assertTrue(searchBar.bottom < activity.navigationBar.top)
+
             activity.showKeyboard(height = 500)
-            activity.drawFrame()
-            assertEquals("Moved before the keyboard", resting, searchBar.paddingBottom)
-            assertEquals("Moved before the keyboard", 0f, searchBar.translationY)
-            activity.reader.onKeyboardMoved(navigationBarHeight / 2)
-            assertEquals(resting - navigationBarHeight / 2, searchBar.paddingBottom)
-            activity.reader.onKeyboardMoved(300)
-            assertEquals(resting - navigationBarHeight, searchBar.paddingBottom)
-            activity.reader.onKeyboardStopped()
-            assertEquals(resting - navigationBarHeight, searchBar.paddingBottom)
+            assertEquals("Without animation", navigationBarHeight - 500f, searchBar.translationY)
+            activity.showKeyboard(height = 700)
+            assertEquals("Taller, with emojis", navigationBarHeight - 700f, searchBar.translationY)
+            activity.showKeyboard(height = 0)
+            assertEquals("Floating or closed", 0f, searchBar.translationY)
+
+            val keyboard = WindowInsetsCompat.Type.ime()
+            val animation = WindowInsetsAnimationCompat(keyboard, null, 300)
+            fun move(height: Int) = activity.keyboardFollower.onProgress(
+                WindowInsetsCompat.Builder().setInsets(keyboard, Insets.of(0, 0, 0, height)).build(),
+                listOf(animation),
+            )
+            activity.keyboardFollower.onPrepare(animation)
+            activity.showKeyboard(height = 500)
+            assertEquals("Slow to start", 0f, searchBar.translationY)
+            move(navigationBarHeight / 2)
+            assertEquals("Still under the navigation bar", 0f, searchBar.translationY)
+            move(300)
+            assertEquals(navigationBarHeight - 300f, searchBar.translationY)
+            ShadowLooper.idleMainLooper(600, TimeUnit.MILLISECONDS)
+            assertEquals("Never says it has stopped", navigationBarHeight - 500f, searchBar.translationY)
         }
     }
 
     @Test
     @Config(qualifiers = "w360dp-h780dp-xhdpi")
-    fun `adapts to every kind of keyboard`() {
-        FakePdfEngine(pageCount = 1).install(context)
-        launch { activity ->
-            waitForDocument(activity)
-            activity.action(R.id.action_search).performClick()
-            activity.settle()
-            val searchBar = activity.findViewById<View>(androidx.pdf.R.id.searchViewContainer).parent as View
-            val resting = searchBar.paddingBottom
-            val lifted = resting - activity.navigationBar.height
+    fun `keeps the end of the document above the search bar`() = launch { activity ->
+        waitForDocument(activity)
+        waitUntil("first page") {
+            activity.drawOnce()
+            !activity.loading.isVisible
+        }
+        activity.dragToTheEnd()
+        activity.settle()
+        val view = activity.pdfView
+        fun end() = requireNotNull(view.pdfToViewPoint(PdfPoint(pageNum = 2, x = 0f, y = 842f))).y
+        assertEquals(activity.navigationBar.top.toFloat(), end(), 3f)
+        activity.action(R.id.action_search).performClick()
+        activity.settle()
+        assertTrue("${end()} is below ${activity.searchBar.top}", end() < activity.searchBar.top)
+        activity.showKeyboard(height = 500)
+        activity.settle()
+        assertTrue(end() < activity.searchBar.top + activity.searchBar.translationY)
+        activity.showKeyboard(height = 0)
+        activity.reader.isTextSearchActive = false
+        waitUntil("closed search") { !activity.searchBar.isVisible }
+        activity.settle()
+        assertEquals(activity.navigationBar.top.toFloat(), end(), 3f)
+    }
 
-            activity.showKeyboard(height = 500)
-            assertEquals("Without animation", lifted, searchBar.paddingBottom)
-            activity.showKeyboard(height = 700)
-            assertEquals("Taller, with emojis", lifted, searchBar.paddingBottom)
-            activity.settle()
-            assertTrue(activity.pdfView.paddingBottom > 700)
-            activity.showKeyboard(height = 0)
-            assertEquals("Floating or closed", resting, searchBar.paddingBottom)
-
-            for (isDrawn in listOf(true, false)) {
-                activity.reader.onKeyboardStarted()
-                activity.showKeyboard(height = 500)
-                searchBar.translationY = -500f
-                if (isDrawn) {
-                    activity.drawFrame()
-                    assertEquals("Slow to start", 0f, searchBar.translationY)
-                }
-                assertEquals("Slow to start", resting, searchBar.paddingBottom)
-                activity.reader.onKeyboardStopped()
-                assertEquals("Stops without moving", -500f, searchBar.translationY)
-                assertEquals("Stops without moving", lifted, searchBar.paddingBottom)
-                activity.showKeyboard(height = 0)
-                searchBar.translationY = 0f
+    @Test
+    fun `keeps the search after a rotation`() {
+        ActivityScenario.launch<ViewerActivity>(viewIntent()).use { scenario ->
+            scenario.onActivity {
+                waitForDocument(it)
+                it.action(R.id.action_search).performClick()
+                it.settle()
+                it.findViewById<EditText>(androidx.pdf.R.id.searchQueryBox).setText("lorem")
+                it.settle()
             }
-
-            activity.reader.onKeyboardStarted()
-            activity.showKeyboard(height = 500)
-            ShadowLooper.idleMainLooper(600, TimeUnit.MILLISECONDS)
-            assertEquals("Never says it has stopped", lifted, searchBar.paddingBottom)
+            scenario.recreate()
+            scenario.onActivity {
+                waitForDocument(it)
+                waitUntil("search bar") { it.searchBar.isShown && it.searchBar.height > 0 }
+                assertEquals("lorem", it.findViewById<EditText>(androidx.pdf.R.id.searchQueryBox).text.toString())
+            }
         }
     }
 
@@ -599,6 +613,9 @@ class ViewerActivityTest {
 
     private val ViewerActivity.navigationBar: View
         get() = findViewById(R.id.navigation_bar)
+
+    private val ViewerActivity.searchBar: View
+        get() = findViewById(R.id.search_bar)
 
     private val ViewerActivity.topBar: View
         get() = findViewById(R.id.top_bar)

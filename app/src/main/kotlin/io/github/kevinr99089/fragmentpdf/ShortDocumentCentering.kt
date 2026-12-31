@@ -30,12 +30,38 @@ class ShortDocumentCentering(private val view: PdfView) : ViewTreeObserver.OnPre
         val position = view.scrollY
         val target = allowedPosition(position)
         if (view.paddingBottom != bottomPadding) {
+            val end = visibleEnd(position)
             bottomPadding = view.paddingBottom
-            glideFrom(position - target)
+            if (end != null && target >= 0) {
+                slideEnd(end, (view.height - bottomPadding).toFloat())
+            } else {
+                glideFrom(position - target)
+            }
         }
         val allowed = target + glideOffset
         if (abs(allowed - position) > 1) view.scrollTo(view.scrollX, allowed)
         return true
+    }
+
+    /** Where a long document ends on screen, when its end was in view above the controls. */
+    private fun visibleEnd(position: Int): Float? {
+        val lastPage = documentEnd ?: return null
+        if (position < 0 || view.firstVisiblePage + view.visiblePagesCount <= lastPage.pageNum) return null
+        return view.pdfToViewPoint(lastPage)?.y?.takeIf { it <= view.height - bottomPadding + 2 }
+    }
+
+    private fun slideEnd(from: Float, to: Float) {
+        glide?.cancel()
+        glideOffset = 0
+        glide = ValueAnimator.ofFloat(from, to).apply {
+            duration = GLIDE_MS
+            interpolator = GLIDE_INTERPOLATOR
+            addUpdateListener {
+                val end = documentEnd?.let(view::pdfToViewPoint)?.y ?: return@addUpdateListener
+                view.scrollBy(0, (end - it.animatedValue as Float).roundToInt())
+            }
+            start()
+        }
     }
 
     private fun glideFrom(offset: Int) {

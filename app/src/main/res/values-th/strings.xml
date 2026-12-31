@@ -7,6 +7,9 @@
     <string name="action_save_copy">บันทึกสำเนา</string>
     <string name="action_print">พิมพ์</string>
     <string name="action_close">ปิด</string>
+    <string name="action_watermark">เพิ่มลายน้ำ</string>
+    <string name="watermark_hint">ข้อความลายน้ำ</string>
+    <string name="watermark_note">หน้าต่างๆ จะกลายเป็นรูปภาพ: ลบลายน้ำได้ยากขึ้น แต่จะคัดลอกข้อความไม่ได้อีก</string>
     <string name="message_saved">บันทึกสำเนาแล้ว</string>
     <string name="error_save">บันทึกสำเนาไม่ได้</string>
     <string name="error_share">แชร์ไฟล์นี้จากที่นี่ไม่ได้</string>

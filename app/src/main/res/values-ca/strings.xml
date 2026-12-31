@@ -7,6 +7,9 @@
     <string name="action_save_copy">Desa una còpia</string>
     <string name="action_print">Imprimeix</string>
     <string name="action_close">Tanca</string>
+    <string name="action_watermark">Afegeix una marca d’aigua</string>
+    <string name="watermark_hint">Text de la marca d’aigua</string>
+    <string name="watermark_note">Les pàgines es converteixen en imatges: la marca d’aigua és més difícil d’eliminar, però el text ja no es pot copiar.</string>
     <string name="message_saved">S’ha desat la còpia</string>
     <string name="error_save">No s’ha pogut desar la còpia</string>
     <string name="error_share">No es pot compartir aquest fitxer des d’aquí</string>

@@ -7,6 +7,9 @@
     <string name="action_save_copy">コピーを保存</string>
     <string name="action_print">印刷</string>
     <string name="action_close">閉じる</string>
+    <string name="action_watermark">透かしを追加</string>
+    <string name="watermark_hint">透かしの文字</string>
+    <string name="watermark_note">ページは画像になります。透かしを消しにくくなりますが、テキストはコピーできなくなります。</string>
     <string name="message_saved">コピーを保存しました</string>
     <string name="error_save">コピーを保存できませんでした</string>
     <string name="error_share">このファイルはここから共有できません</string>

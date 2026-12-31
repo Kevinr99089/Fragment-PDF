@@ -7,6 +7,9 @@
     <string name="action_save_copy">Salvar uma cópia</string>
     <string name="action_print">Imprimir</string>
     <string name="action_close">Fechar</string>
+    <string name="action_watermark">Adicionar uma marca d’água</string>
+    <string name="watermark_hint">Texto da marca d’água</string>
+    <string name="watermark_note">As páginas viram imagens: a marca d’água é mais difícil de remover, mas o texto não pode mais ser copiado.</string>
     <string name="message_saved">Cópia salva</string>
     <string name="error_save">Não foi possível salvar a cópia</string>
     <string name="error_share">Não é possível compartilhar este arquivo daqui</string>

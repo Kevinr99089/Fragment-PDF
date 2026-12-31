@@ -7,6 +7,9 @@
     <string name="action_save_copy">Gorde kopia bat</string>
     <string name="action_print">Inprimatu</string>
     <string name="action_close">Itxi</string>
+    <string name="action_watermark">Gehitu ur-marka</string>
+    <string name="watermark_hint">Ur-markaren testua</string>
+    <string name="watermark_note">Orriak irudi bihurtzen dira: ur-marka zailagoa da kentzen, baina testua ezin da gehiago kopiatu.</string>
     <string name="message_saved">Gorde da kopia</string>
     <string name="error_save">Ezin izan da gorde kopia</string>
     <string name="error_share">Ezin da partekatu fitxategi hau hemendik</string>

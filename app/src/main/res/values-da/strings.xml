@@ -7,6 +7,9 @@
     <string name="action_save_copy">Gem en kopi</string>
     <string name="action_print">Udskriv</string>
     <string name="action_close">Luk</string>
+    <string name="action_watermark">Tilføj et vandmærke</string>
+    <string name="watermark_hint">Vandmærkets tekst</string>
+    <string name="watermark_note">Siderne bliver til billeder: Vandmærket er sværere at fjerne, men teksten kan ikke længere kopieres.</string>
     <string name="message_saved">Kopien er gemt</string>
     <string name="error_save">Kopien kunne ikke gemmes</string>
     <string name="error_share">Filen kan ikke deles herfra</string>

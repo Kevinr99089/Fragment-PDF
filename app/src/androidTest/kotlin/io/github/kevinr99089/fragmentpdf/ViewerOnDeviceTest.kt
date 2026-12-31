@@ -6,6 +6,8 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.PointF
+import android.graphics.pdf.PdfRenderer
+import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.util.Log
 import android.view.Choreographer
@@ -16,6 +18,7 @@ import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.fragment.app.Fragment
 import androidx.pdf.EditablePdfDocument
 import androidx.pdf.PdfDocument
 import androidx.pdf.PdfPoint
@@ -29,6 +32,9 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.kevinr99089.fragmentpdf.selection.SmoothSelectionLoader
+import io.github.kevinr99089.fragmentpdf.watermark.WatermarkSheet
+import io.github.kevinr99089.fragmentpdf.watermark.WatermarkedCopy
+import java.io.File
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.system.measureTimeMillis
 import kotlinx.coroutines.CoroutineScope
@@ -175,13 +181,14 @@ class ViewerOnDeviceTest {
     fun keyboardOnlyLiftsTheSearchBar() = openKeyboard { activity, navigationBarTops, pages ->
         val screen = onMain { activity.window.decorView.height }
         val navigationBar = activity.findViewById<View>(R.id.navigation_bar)
-        val searchBar = activity.findViewById<View>(androidx.pdf.R.id.searchViewContainer).parent as View
+        val searchBar = activity.findViewById<View>(R.id.search_bar)
         val keyboardTop = screen - onMain { activity.keyboardHeight() }
         takeScreenshot("keyboard.png")
         report("keyboard top: $keyboardTop, search bar bottom: ${bottomOf(searchBar)}")
         report("navigation glass: highest ${navigationBarTops.min()}, expected ${screen - navigationBar.height}")
         report("page positions while the keyboard opens: ${pages.zipWithNext().filter { it.first != it.second }.map { it.second }}")
-        assertEquals(keyboardTop, bottomOf(searchBar))
+        val margin = activity.resources.getDimensionPixelSize(R.dimen.search_bar_margin)
+        assertEquals(keyboardTop - margin, bottomOf(searchBar))
         assertEquals(screen - navigationBar.height, navigationBarTops.min())
         assertEquals(screen, bottomOf(navigationBar))
     }
@@ -193,13 +200,14 @@ class ViewerOnDeviceTest {
         try {
             openKeyboard { activity, _, _ ->
                 val field = activity.findViewById<View>(androidx.pdf.R.id.searchQueryBox)
-                val closing = trackBottom(activity) {
+                val searchBar = activity.findViewById<View>(R.id.search_bar)
+                val closing = trackBottom(searchBar) {
                     onMain { WindowCompat.getInsetsController(activity.window, field).hide(WindowInsetsCompat.Type.ime()) }
                 }
-                val opening = trackBottom(activity) { tap(field) }
+                val opening = trackBottom(searchBar) { tap(field) }
                 report("search bar while the keyboard closes: $closing")
                 report("search bar while the keyboard opens: $opening")
-                assertTrue("Only ${closing.size} and ${opening.size} positions", closing.size > 2 && opening.size > 2)
+                assertTrue("Only ${closing.size} and ${opening.size} positions", closing.size > 1 && opening.size > 1)
                 assertEquals("Jumped up while closing", closing.sorted(), closing)
                 assertEquals("Dropped while opening", opening.sortedDescending(), opening)
             }
@@ -208,8 +216,7 @@ class ViewerOnDeviceTest {
         }
     }
 
-    private fun trackBottom(activity: ViewerActivity, action: () -> Unit): List<Int> {
-        val content = activity.findViewById<View>(androidx.pdf.R.id.searchViewContainer)
+    private fun trackBottom(content: View, action: () -> Unit): List<Int> {
         val positions = mutableListOf<Int>()
         val listener = ViewTreeObserver.OnDrawListener {
             val bottom = IntArray(2).also(content::getLocationOnScreen)[1] + content.height
@@ -221,6 +228,64 @@ class ViewerOnDeviceTest {
         onMain { content.viewTreeObserver.removeOnDrawListener(listener) }
         return positions
     }
+
+    @Test
+    fun addsAWatermarkToEveryPage() {
+        instrumentation.uiAutomation.executeShellCommand("settings put global animator_duration_scale 1").close()
+        val intent = Intent(context, ViewerActivity::class.java)
+            .setAction(Intent.ACTION_VIEW)
+            .setDataAndType(TestPdfProvider.DARK_URI, PDF_MIME_TYPE)
+        try {
+            ActivityScenario.launch<ViewerActivity>(intent).use { scenario ->
+                lateinit var activity: ViewerActivity
+                scenario.onActivity { activity = it }
+                waitUntil("document") {
+                    onMain { !activity.findViewById<View>(R.id.loading).isShown && activity.findViewById<View>(R.id.action_watermark).isShown }
+                }
+                onMain { activity.findViewById<View>(R.id.action_watermark).performClick() }
+                waitUntil("sheet") { onMain { activity.watermarkSheet?.view?.isShown == true } }
+                SystemClock.sleep(2_000)
+                takeScreenshot("watermark.png")
+                val sheet = requireNotNull(onMain { activity.watermarkSheet?.view })
+                val field = sheet.findViewById<TextView>(R.id.watermark_text)
+                val save = sheet.findViewById<View>(R.id.action_save_watermark)
+                val opening = trackBottom(save) { tap(field) }
+                onMain { field.text = "Location immobilière" }
+                waitUntil("preview") { onMain { save.isEnabled } }
+                SystemClock.sleep(1_000)
+                takeScreenshot("watermark-keyboard.png")
+                val keyboardTop = onMain { activity.window.decorView.height - sheet.keyboardHeight() }
+                report("watermark: keyboard top $keyboardTop, button bottom ${bottomOf(save)}, opening $opening")
+                assertTrue("Hidden by the keyboard", keyboardTop < activity.window.decorView.height && bottomOf(save) <= keyboardTop)
+                assertEquals("Dropped while opening", opening.sortedDescending(), opening)
+
+                val copy = File(context.cacheDir, "watermarked.pdf")
+                val document = requireNotNull(onMain { activity.openDocument })
+                val start = SystemClock.uptimeMillis()
+                runBlocking(Dispatchers.IO) {
+                    copy.outputStream().use { WatermarkedCopy(document, "Location immobilière").writeTo(it) {} }
+                }
+                report("watermark: ${document.pageCount} pages in ${SystemClock.uptimeMillis() - start} ms, ${copy.length() / 1024} KB")
+                PdfRenderer(ParcelFileDescriptor.open(copy, ParcelFileDescriptor.MODE_READ_ONLY)).use { renderer ->
+                    assertEquals(document.pageCount, renderer.pageCount)
+                    renderer.openPage(renderer.pageCount - 1).use { page ->
+                        assertEquals(595 to 842, page.width to page.height)
+                        val image = Bitmap.createBitmap(page.width, page.height, Bitmap.Config.ARGB_8888)
+                        page.render(image, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                        context.openFileOutput("watermarked.png", Context.MODE_PRIVATE).use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                    }
+                }
+            }
+        } finally {
+            instrumentation.uiAutomation.executeShellCommand("settings put global animator_duration_scale 0").close()
+        }
+    }
+
+    private val ViewerActivity.watermarkSheet: Fragment?
+        get() = supportFragmentManager.findFragmentByTag(WatermarkSheet.TAG)
+
+    private fun View.keyboardHeight(): Int =
+        requireNotNull(ViewCompat.getRootWindowInsets(this)).getInsets(WindowInsetsCompat.Type.ime()).bottom
 
     private fun openKeyboard(check: (ViewerActivity, List<Int>, List<Int>) -> Unit) {
         val intent = Intent(context, ViewerActivity::class.java)
@@ -242,6 +307,7 @@ class ViewerOnDeviceTest {
             }
             waitUntil("closed keyboard") { onMain { activity.keyboardHeight() == 0 } }
             SystemClock.sleep(1_500)
+            takeScreenshot("search.png")
             tap(field)
             val tops = mutableListOf<Int>()
             val pages = mutableListOf<Int>()

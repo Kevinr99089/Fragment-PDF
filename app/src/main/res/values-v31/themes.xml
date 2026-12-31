@@ -3,6 +3,7 @@
     <style name="Theme.FragmentPdf" parent="Theme.Material3Expressive.DynamicColors.Dark.NoActionBar">
         <item name="android:colorBackground">@android:color/black</item>
         <item name="android:windowBackground">@android:color/black</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.FragmentPdf.BottomSheetDialog</item>
         <item name="android:windowSplashScreenBackground">@android:color/black</item>
     </style>
 </resources>

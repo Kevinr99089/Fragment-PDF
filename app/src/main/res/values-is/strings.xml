@@ -7,6 +7,9 @@
     <string name="action_save_copy">Vista afrit</string>
     <string name="action_print">Prenta</string>
     <string name="action_close">Loka</string>
+    <string name="action_watermark">Bæta við vatnsmerki</string>
+    <string name="watermark_hint">Texti vatnsmerkis</string>
+    <string name="watermark_note">Síðurnar verða að myndum: erfiðara er að fjarlægja vatnsmerkið en ekki er lengur hægt að afrita textann.</string>
     <string name="message_saved">Afrit vistað</string>
     <string name="error_save">Ekki tókst að vista afritið</string>
     <string name="error_share">Ekki er hægt að deila þessari skrá héðan</string>

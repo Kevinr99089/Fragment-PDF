@@ -4,4 +4,7 @@
     <dimen name="glass_blur_radius">10dp</dimen>
     <dimen name="actions_margin">16dp</dimen>
     <dimen name="cursor_thickness">2dp</dimen>
+    <dimen name="toolbar_button_width">40dp</dimen>
+    <dimen name="watermark_preview_height">200dp</dimen>
+    <dimen name="search_bar_margin">12dp</dimen>
 </resources>

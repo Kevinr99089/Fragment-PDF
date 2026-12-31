@@ -7,6 +7,9 @@
     <string name="action_save_copy">Simpan salinan</string>
     <string name="action_print">Cetak</string>
     <string name="action_close">Tutup</string>
+    <string name="action_watermark">Tambahkan tanda air</string>
+    <string name="watermark_hint">Teks tanda air</string>
+    <string name="watermark_note">Halaman menjadi gambar: tanda air lebih sulit dihapus, tetapi teks tidak dapat disalin lagi.</string>
     <string name="message_saved">Salinan disimpan</string>
     <string name="error_save">Salinan tidak dapat disimpan</string>
     <string name="error_share">File ini tidak dapat dibagikan dari sini</string>

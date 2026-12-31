@@ -5,8 +5,11 @@ import android.database.Cursor
 import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
+import java.io.BufferedOutputStream
 import java.io.FileNotFoundException
 import java.io.IOException
+import java.io.OutputStream
+import kotlinx.coroutines.CancellationException
 
 const val PDF_MIME_TYPE = "application/pdf"
 
@@ -35,6 +38,22 @@ class DocumentFiles(private val resolver: ContentResolver) {
             discard(destination)
             false
         }
+
+    suspend fun write(destination: Uri, content: suspend (OutputStream) -> Unit): Boolean {
+        var isComplete = false
+        try {
+            val output = resolver.openOutputStream(destination, "wt") ?: throw FileNotFoundException(destination.toString())
+            BufferedOutputStream(output).use { content(it) }
+            isComplete = true
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            isComplete = false
+        } finally {
+            if (!isComplete) discard(destination)
+        }
+        return isComplete
+    }
 
     private fun queryInfo(uri: Uri): DocumentInfo? =
         try {

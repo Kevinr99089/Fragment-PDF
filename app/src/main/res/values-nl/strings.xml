@@ -7,6 +7,9 @@
     <string name="action_save_copy">Kopie opslaan</string>
     <string name="action_print">Afdrukken</string>
     <string name="action_close">Sluiten</string>
+    <string name="action_watermark">Watermerk toevoegen</string>
+    <string name="watermark_hint">Tekst van het watermerk</string>
+    <string name="watermark_note">Pagina’s worden afbeeldingen: het watermerk is moeilijker te verwijderen, maar de tekst kan niet meer worden gekopieerd.</string>
     <string name="message_saved">Kopie opgeslagen</string>
     <string name="error_save">De kopie kan niet worden opgeslagen</string>
     <string name="error_share">Dit bestand kan hier niet worden gedeeld</string>

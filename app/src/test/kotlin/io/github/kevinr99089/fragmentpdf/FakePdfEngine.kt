@@ -23,6 +23,7 @@ class FakePdfEngine(
     private val status: Int = STATUS_SUCCESS,
     private val rendering: CountDownLatch = CountDownLatch(0),
     private val renderingTimeMs: Long = 0,
+    private val drawing: (Int) -> Unit = {},
     private val searching: (Int) -> Unit = {},
     private val measuring: (Int) -> Unit = {},
     private val background: (Int) -> Int = { Color.WHITE },
@@ -64,6 +65,7 @@ class FakePdfEngine(
         rendering.await(10, TimeUnit.SECONDS)
         Thread.sleep(renderingTimeMs)
         val (page, width, height, pageWidth) = values
+        drawing(page)
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap).apply { drawColor(background(page)) }
         val scale = pageWidth.toFloat() / PAGE_WIDTH

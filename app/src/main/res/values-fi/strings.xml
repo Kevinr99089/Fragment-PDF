@@ -7,6 +7,9 @@
     <string name="action_save_copy">Tallenna kopio</string>
     <string name="action_print">Tulosta</string>
     <string name="action_close">Sulje</string>
+    <string name="action_watermark">Lisää vesileima</string>
+    <string name="watermark_hint">Vesileiman teksti</string>
+    <string name="watermark_note">Sivuista tulee kuvia: vesileimaa on vaikeampi poistaa, mutta tekstiä ei voi enää kopioida.</string>
     <string name="message_saved">Kopio tallennettu</string>
     <string name="error_save">Kopiota ei voitu tallentaa</string>
     <string name="error_share">Tätä tiedostoa ei voi jakaa täältä</string>

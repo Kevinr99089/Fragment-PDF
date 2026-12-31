@@ -1,6 +1,8 @@
 package io.github.kevinr99089.fragmentpdf
 
 import android.annotation.SuppressLint
+import android.content.res.ColorStateList
+import android.graphics.PointF
 import android.graphics.RectF
 import android.net.Uri
 import android.os.Build
@@ -9,6 +11,7 @@ import android.util.SparseArray
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
+import android.widget.FrameLayout.LayoutParams
 import android.widget.TextView
 import androidx.core.os.OperationCanceledException
 import androidx.core.view.isVisible
@@ -30,6 +33,7 @@ import androidx.pdf.SandboxedPdfLoader
 import androidx.pdf.view.PdfView
 import androidx.pdf.viewer.fragment.PdfDocumentViewModel
 import androidx.pdf.viewer.fragment.PdfViewerFragment
+import com.google.android.material.R as MaterialR
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.loadingindicator.LoadingIndicator
 import io.github.kevinr99089.fragmentpdf.pages.PreloadingDocument
@@ -44,6 +48,7 @@ import kotlinx.coroutines.launch
 class ReaderFragment : PdfViewerFragment() {
 
     interface Host {
+        val searchBar: ViewGroup
         fun onLoadingStarted()
         fun onDocumentLoaded(pageCount: Int, isSearchable: Boolean)
         fun onFirstPageReady()
@@ -68,17 +73,21 @@ class ReaderFragment : PdfViewerFragment() {
     var isPasswordProtected = false
         private set
 
+    val openDocument: PreloadingDocument?
+        get() = pageView?.pdfDocument as? PreloadingDocument
+
+    val currentPage: Int
+        get() {
+            val view = pageView ?: return 0
+            val middle = PointF(view.width / 2f, view.height / 2f)
+            return view.viewToPdfPoint(middle)?.pageNum ?: view.firstVisiblePage
+        }
+
     private var pageView: PdfView? = null
     private var centering: ShortDocumentCentering? = null
     private var measuredDocument: PdfDocument? = null
-    private var searchBar: View? = null
-    private var searchBarPadding = 0
-    private var statusBarHeight = 0
-    private var navigationBarHeight = 0
-    private var keyboardHeight = 0
-    private var isKeyboardMoving = false
-    private var searchBarHold: SearchBarHold? = null
-    private val keyboardTimeout = Runnable(::onKeyboardStopped)
+    private var spaceAbove = 0
+    private var spaceBelow = 0
 
     private val host: Host
         get() = requireActivity() as Host
@@ -112,36 +121,10 @@ class ReaderFragment : PdfViewerFragment() {
         documentUri = uri
     }
 
-    fun setSystemBars(statusBarHeight: Int, navigationBarHeight: Int, keyboardHeight: Int) {
-        this.statusBarHeight = statusBarHeight
-        this.navigationBarHeight = navigationBarHeight
-        this.keyboardHeight = keyboardHeight
-        keepClearOfControls()
-    }
-
-    fun onKeyboardStarted() {
-        isKeyboardMoving = true
-        searchBarHold = searchBar?.let { SearchBarHold(it.translationY, it.translationY) }
-        expectKeyboardToStop()
-    }
-
-    fun onKeyboardMoved(height: Int) {
-        searchBarHold = null
-        liftSearchBar(height)
-        expectKeyboardToStop()
-    }
-
-    fun onKeyboardStopped() {
-        searchBar?.removeCallbacks(keyboardTimeout)
-        isKeyboardMoving = false
-        searchBarHold?.let { hold -> searchBar?.run { if (translationY == hold.origin) translationY = hold.destination } }
-        searchBarHold = null
-        liftSearchBar(keyboardHeight)
-    }
-
-    private fun expectKeyboardToStop() {
-        searchBar?.removeCallbacks(keyboardTimeout)
-        searchBar?.postDelayed(keyboardTimeout, KEYBOARD_TIMEOUT_MS)
+    fun keepClear(above: Int, below: Int) {
+        spaceAbove = above
+        spaceBelow = below
+        reserveSpace()
     }
 
     override fun onDestroyView() {
@@ -149,7 +132,6 @@ class ReaderFragment : PdfViewerFragment() {
         pageView = null
         centering = null
         measuredDocument = null
-        searchBar = null
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -168,18 +150,10 @@ class ReaderFragment : PdfViewerFragment() {
         pdfView.clipToPadding = false
         centering = ShortDocumentCentering(pdfView).also(pdfView.viewTreeObserver::addOnPreDrawListener)
         pageView = pdfView
-        searchBar = requireView().findViewById<View>(androidx.pdf.R.id.searchViewContainer).parent as View
-        searchBarPadding = searchBar?.paddingBottom ?: 0
-        keepClearOfControls()
-        searchBar?.addOnLayoutChangeListener { bar, _, top, _, bottom, _, oldTop, _, oldBottom ->
-            if (bottom - top != oldBottom - oldTop) bar.post(::keepClearOfControls)
-        }
-        pdfView.viewTreeObserver.addOnPreDrawListener {
-            holdSearchBar()
-            true
-        }
+        reserveSpace()
         fadeSearchCursor()
         showSearchProgress()
+        moveSearchBar()
         watchSearch()
         pdfView.addOnViewportChangedListener(viewportWatcher)
         pdfView.addOnFirstContentLoadListener { if (isAdded) host.onFirstPageReady() }
@@ -216,6 +190,23 @@ class ReaderFragment : PdfViewerFragment() {
         }
     }
 
+    /** Takes the search bar out of the page, so that the page can be seen blurred behind it. */
+    private fun moveSearchBar() {
+        val bar = pdfSearchView
+        (bar.parent as ViewGroup).removeView(bar)
+        bar.getChildAt(0).run {
+            background = null
+            setPadding(0, 0, 0, 0)
+        }
+        bar.findViewById<View>(androidx.pdf.R.id.searchViewContainer).backgroundTintList =
+            requireContext().getColorStateList(R.color.glass_field)
+        for (button in listOf(bar.findPrevButton, bar.findNextButton, bar.closeButton)) {
+            button.setBackgroundResource(R.drawable.search_button)
+            button.imageTintList = ColorStateList.valueOf(MaterialColors.getColor(button, MaterialR.attr.colorOnSurface))
+        }
+        host.searchBar.addView(bar, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+    }
+
     private fun fadeSearchCursor() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
         val field = requireView().findViewById<EditText>(androidx.pdf.R.id.searchQueryBox)
@@ -243,36 +234,12 @@ class ReaderFragment : PdfViewerFragment() {
         }
     }
 
-    private fun keepClearOfControls() {
-        val searchBar = searchBar ?: return
-        val isTyping = keyboardHeight > 0
-        val searchBarHeight = searchBar.height - searchBar.paddingBottom + searchBarPadding
-        if (!isKeyboardMoving) liftSearchBar(keyboardHeight)
-        pageView?.updatePadding(
-            top = statusBarHeight + resources.getDimensionPixelSize(R.dimen.top_bar_height),
-            bottom = if (isTyping && searchBar.isVisible) keyboardHeight + searchBarHeight else navigationBarHeight,
-        )
-    }
-
-    /** The library moves the bar to its destination before the keyboard starts moving. */
-    private fun holdSearchBar() {
-        val hold = searchBarHold ?: return
-        val bar = searchBar ?: return
-        if (bar.translationY == hold.origin) return
-        hold.destination = bar.translationY
-        bar.translationY = hold.origin
-    }
-
-    private class SearchBarHold(val origin: Float, var destination: Float)
-
-    private fun liftSearchBar(keyboardHeight: Int) {
-        val spaceForNavigationBar = maxOf(navigationBarHeight - keyboardHeight, 0)
-        searchBar?.updatePadding(bottom = searchBarPadding + spaceForNavigationBar)
+    private fun reserveSpace() {
+        pageView?.updatePadding(top = spaceAbove, bottom = spaceBelow)
     }
 
     private companion object {
         const val KEY_PASSWORD_PROTECTED = "passwordProtected"
         const val ELLIPSIS = "…"
-        const val KEYBOARD_TIMEOUT_MS = 500L
     }
 }
