@@ -1,5 +1,6 @@
 package io.github.kevinr99089.fragmentpdf
 
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -10,8 +11,10 @@ import android.os.SystemClock
 import android.provider.Settings
 import android.view.MotionEvent
 import android.view.View
+import android.view.WindowManager
 import android.widget.TextView
 import androidx.core.content.IntentCompat
+import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
@@ -308,6 +311,40 @@ class ViewerActivityTest {
     }
 
     @Test
+    @Config(qualifiers = "w360dp-h780dp-xhdpi")
+    fun `keeps a short document centered above the keyboard`() {
+        FakePdfEngine(pageCount = 1).install(context)
+        launch { activity ->
+            waitForDocument(activity)
+            waitUntil("first page") {
+                activity.drawOnce()
+                !activity.loading.isVisible
+            }
+            val view = activity.pdfView
+            activity.settle()
+            assertEquals(view.freeSpaceAbove(), view.freeSpaceBelow(), 3f)
+            activity.action(R.id.action_search).performClick()
+            activity.settle()
+            val navigationBarHeight = activity.navigationBar.height
+            activity.showKeyboard(height = 160)
+            activity.settle()
+            assertTrue(view.paddingBottom > 160)
+            assertEquals(view.freeSpaceAbove(), view.freeSpaceBelow(), 3f)
+            assertEquals(0f, activity.navigationBar.translationY)
+            activity.showKeyboard(height = 0)
+            activity.settle()
+            assertEquals(navigationBarHeight, view.paddingBottom)
+            assertEquals(view.freeSpaceAbove(), view.freeSpaceBelow(), 3f)
+        }
+    }
+
+    @Test
+    fun `asks Android not to move the window with the keyboard`() {
+        val info = context.packageManager.getActivityInfo(ComponentName(context, ViewerActivity::class.java), 0)
+        assertEquals(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE, info.softInputMode)
+    }
+
+    @Test
     fun `hides the controls while reading and brings it back`() = launch { activity ->
         waitForDocument(activity)
         activity.onImmersiveModeRequested(immersive = true)
@@ -395,6 +432,28 @@ class ViewerActivityTest {
         val view = loadingIndicator
         return Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888).also { view.draw(Canvas(it)) }
     }
+
+    private fun ViewerActivity.showKeyboard(height: Int) {
+        val current = requireNotNull(ViewCompat.getRootWindowInsets(window.decorView))
+        val insets = WindowInsetsCompat.Builder(current)
+            .setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, height))
+            .setVisible(WindowInsetsCompat.Type.ime(), height > 0)
+            .build()
+        ViewCompat.dispatchApplyWindowInsets(findViewById(R.id.root), insets)
+        ShadowLooper.idleMainLooper(1, TimeUnit.MILLISECONDS)
+    }
+
+    private fun ViewerActivity.settle() = repeat(60) {
+        ShadowLooper.idleMainLooper(16, TimeUnit.MILLISECONDS)
+        drawFrame()
+    }
+
+    private fun PdfView.freeSpaceAbove() = requireNotNull(pdfToViewPoint(PdfPoint(0, 0f, 0f))).y - paddingTop
+
+    private fun PdfView.freeSpaceBelow() =
+        height - paddingBottom - requireNotNull(pdfToViewPoint(PdfPoint(pageCount() - 1, 0f, 842f))).y
+
+    private fun PdfView.pageCount() = requireNotNull(pdfDocument).pageCount
 
     private fun nightColor(page: Int) = Color.rgb(10 + page * 5, 10, 20)
 

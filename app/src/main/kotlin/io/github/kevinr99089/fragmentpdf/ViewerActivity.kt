@@ -284,12 +284,12 @@ class ViewerActivity : AppCompatActivity(), ReaderFragment.Host {
             val bars = insets.getInsetsIgnoringVisibility(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
             )
-            val isKeyboardOpen = insets.isVisible(WindowInsetsCompat.Type.ime())
+            val keyboard = insets.getInsets(WindowInsetsCompat.Type.ime())
             view.updatePadding(left = bars.left, right = bars.right)
             binding.topBar.updatePadding(top = bars.top)
             binding.navigationBar.updateLayoutParams { height = bars.bottom }
             binding.actions.updateLayoutParams<ViewGroup.MarginLayoutParams> { bottomMargin = bars.bottom }
-            reader.setSystemBars(bars.top, bars.bottom, isKeyboardOpen)
+            reader.setSystemBars(bars.top, bars.bottom, keyboard.bottom)
             view.doOnNextLayout { placeBars() }
             insets
         }

@@ -9,6 +9,7 @@ import android.util.SparseArray
 import android.view.View
 import android.widget.EditText
 import androidx.core.os.OperationCanceledException
+import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
@@ -69,7 +70,7 @@ class ReaderFragment : PdfViewerFragment() {
     private var searchBarPadding = 0
     private var statusBarHeight = 0
     private var navigationBarHeight = 0
-    private var isKeyboardOpen = false
+    private var keyboardHeight = 0
 
     private val host: Host
         get() = requireActivity() as Host
@@ -103,10 +104,10 @@ class ReaderFragment : PdfViewerFragment() {
         documentUri = uri
     }
 
-    fun setSystemBars(statusBarHeight: Int, navigationBarHeight: Int, isKeyboardOpen: Boolean) {
+    fun setSystemBars(statusBarHeight: Int, navigationBarHeight: Int, keyboardHeight: Int) {
         this.statusBarHeight = statusBarHeight
         this.navigationBarHeight = navigationBarHeight
-        this.isKeyboardOpen = isKeyboardOpen
+        this.keyboardHeight = keyboardHeight
         keepClearOfControls()
     }
 
@@ -137,6 +138,9 @@ class ReaderFragment : PdfViewerFragment() {
         searchBar = requireView().findViewById<View>(androidx.pdf.R.id.searchViewContainer).parent as View
         searchBarPadding = searchBar?.paddingBottom ?: 0
         keepClearOfControls()
+        searchBar?.addOnLayoutChangeListener { bar, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if (bottom - top != oldBottom - oldTop) bar.post(::keepClearOfControls)
+        }
         fadeSearchCursor()
         watchSearch()
         pdfView.addOnViewportChangedListener(viewportWatcher)
@@ -185,11 +189,14 @@ class ReaderFragment : PdfViewerFragment() {
     }
 
     private fun keepClearOfControls() {
+        val searchBar = searchBar ?: return
+        val isTyping = keyboardHeight > 0
+        val searchBarHeight = searchBar.height - searchBar.paddingBottom + searchBarPadding
+        searchBar.updatePadding(bottom = searchBarPadding + if (isTyping) 0 else navigationBarHeight)
         pageView?.updatePadding(
             top = statusBarHeight + resources.getDimensionPixelSize(R.dimen.top_bar_height),
-            bottom = navigationBarHeight,
+            bottom = if (isTyping && searchBar.isVisible) keyboardHeight + searchBarHeight else navigationBarHeight,
         )
-        searchBar?.updatePadding(bottom = searchBarPadding + if (isKeyboardOpen) 0 else navigationBarHeight)
     }
 
     private companion object {
