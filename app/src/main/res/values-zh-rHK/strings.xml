@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">Fragment PDF 閱讀器</string>
     <string name="action_search">在檔案中尋找</string>
     <string name="action_share">分享</string>
     <string name="action_open_with">開啟方式…</string>

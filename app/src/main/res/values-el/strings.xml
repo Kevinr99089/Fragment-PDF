@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">Αναγνώστης Fragment PDF</string>
     <string name="action_search">Εύρεση στο αρχείο</string>
     <string name="action_share">Κοινοποίηση</string>
     <string name="action_open_with">Άνοιγμα με…</string>

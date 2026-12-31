@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">Просмотрщик Fragment PDF</string>
     <string name="action_search">Найти в файле</string>
     <string name="action_share">Поделиться</string>
     <string name="action_open_with">Открыть с помощью…</string>

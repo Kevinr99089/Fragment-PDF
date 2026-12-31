@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">Fragment PDF-lugeja</string>
     <string name="action_search">Otsi failist</string>
     <string name="action_share">Jaga</string>
     <string name="action_open_with">Ava rakendusega…</string>

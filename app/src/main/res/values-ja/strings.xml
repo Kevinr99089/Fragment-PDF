@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">Fragment PDF ビューア</string>
     <string name="action_search">ファイル内を検索</string>
     <string name="action_share">共有</string>
     <string name="action_open_with">アプリで開く…</string>

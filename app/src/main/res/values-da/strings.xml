@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">Fragment PDF-læser</string>
     <string name="action_search">Søg i filen</string>
     <string name="action_share">Del</string>
     <string name="action_open_with">Åbn med…</string>

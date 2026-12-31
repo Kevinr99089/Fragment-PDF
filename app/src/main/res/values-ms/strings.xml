@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">Pembaca Fragment PDF</string>
     <string name="action_search">Cari dalam fail</string>
     <string name="action_share">Kongsi</string>
     <string name="action_open_with">Buka dengan…</string>

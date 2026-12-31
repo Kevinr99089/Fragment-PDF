@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">Fragment PDF ரீடர்</string>
     <string name="action_search">ஃபைலில் தேடு</string>
     <string name="action_share">பகிர்</string>
     <string name="action_open_with">இதில் திற…</string>

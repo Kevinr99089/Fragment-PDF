@@ -33,7 +33,7 @@ Fragment PDF opens your PDFs on Android, then gets out of the way. No icon, no a
 
 1. Download the APK with the link above, then install it.
 2. Do not look for the icon: there is none.
-3. Open a PDF from your files or your emails, then choose **Fragment PDF**.
+3. Open a PDF from your files or your emails, then choose **Fragment PDF Viewer**.
 
 ### Good to know
 
@@ -62,7 +62,7 @@ Fragment PDF ouvre vos PDF sur Android, puis se fait oublier. Pas d'icône, pas 
 
 1. Téléchargez l'APK avec le lien ci-dessus, puis installez-le.
 2. Ne cherchez pas l'icône : il n'y en a pas.
-3. Ouvrez un PDF depuis vos fichiers ou vos mails, puis choisissez **Fragment PDF**.
+3. Ouvrez un PDF depuis vos fichiers ou vos mails, puis choisissez **Lecteur Fragment PDF**.
 
 ### Bon à savoir
 
@@ -91,7 +91,7 @@ Fragment PDF 可在 Android 上打开 PDF，用完即隐。没有图标、无需
 
 1. 通过上方链接下载 APK 并安装。
 2. 不用找图标：它没有图标。
-3. 从文件管理器或邮件中打开 PDF，然后选择 **Fragment PDF**。
+3. 从文件管理器或邮件中打开 PDF，然后选择 **Fragment PDF 阅读器**。
 
 ### 须知
 
@@ -122,7 +122,7 @@ Fragment PDF abre sus PDF en Android y luego desaparece. Sin icono, sin cuenta, 
 
 1. Descargue el APK con el enlace de arriba e instálelo.
 2. No busque el icono: no hay ninguno.
-3. Abra un PDF desde sus archivos o correos y elija **Fragment PDF**.
+3. Abra un PDF desde sus archivos o correos y elija **Lector Fragment PDF**.
 
 ### Información útil
 
@@ -153,7 +153,7 @@ O Fragment PDF abre seus PDFs no Android e depois some. Sem ícone, sem conta, s
 
 1. Baixe o APK pelo link acima e instale-o.
 2. Não procure o ícone: não há nenhum.
-3. Abra um PDF a partir dos seus arquivos ou e-mails e escolha **Fragment PDF**.
+3. Abra um PDF a partir dos seus arquivos ou e-mails e escolha **Leitor Fragment PDF**.
 
 ### Bom saber
 
@@ -184,7 +184,7 @@ Fragment PDF öffnet Ihre PDFs unter Android und hält sich dann zurück. Kein S
 
 1. Laden Sie die APK über den Link oben herunter und installieren Sie sie.
 2. Suchen Sie nicht nach dem Symbol: Es gibt keines.
-3. Öffnen Sie eine PDF aus Ihren Dateien oder E-Mails und wählen Sie **Fragment PDF**.
+3. Öffnen Sie eine PDF aus Ihren Dateien oder E-Mails und wählen Sie **Fragment PDF-Reader**.
 
 ### Gut zu wissen
 
@@ -215,7 +215,7 @@ Fragment PDF открывает PDF на Android и не мешает. Без з
 
 1. Скачайте APK по ссылке выше и установите его.
 2. Не ищите значок: его нет.
-3. Откройте PDF из файлов или почты и выберите **Fragment PDF**.
+3. Откройте PDF из файлов или почты и выберите **Просмотрщик Fragment PDF**.
 
 ### Полезно знать
 
@@ -246,7 +246,7 @@ Fragment PDF は Android で PDF を開き、読み終われば姿を消しま�
 
 1. 上のリンクから APK をダウンロードしてインストールします。
 2. アイコンは探さないでください。ありません。
-3. ファイルやメールから PDF を開き、**Fragment PDF** を選びます。
+3. ファイルやメールから PDF を開き、**Fragment PDF ビューア** を選びます。
 
 ### 知っておきたいこと
 

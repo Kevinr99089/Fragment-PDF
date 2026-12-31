@@ -12,6 +12,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 class PackageTest {
@@ -40,6 +41,20 @@ class PackageTest {
     fun `ignores other file types`() {
         assertNull(resolve("content://files/a.png", "image/png"))
     }
+
+    @Test
+    @Config(qualifiers = "fr")
+    fun `shows its name in French`() = assertEquals("Lecteur Fragment PDF", name())
+
+    @Test
+    @Config(qualifiers = "ja")
+    fun `shows its name in Japanese`() = assertEquals("Fragment PDF ビューア", name())
+
+    @Test
+    @Config(qualifiers = "mt")
+    fun `shows its English name in other languages`() = assertEquals("Fragment PDF Viewer", name())
+
+    private fun name() = context.applicationInfo.loadLabel(packageManager).toString()
 
     private fun resolve(uri: String, type: String): ComponentName? {
         val intent = Intent(Intent.ACTION_VIEW)
