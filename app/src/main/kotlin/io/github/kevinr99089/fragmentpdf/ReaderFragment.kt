@@ -64,6 +64,7 @@ class ReaderFragment : PdfViewerFragment() {
 
     private var pageView: PdfView? = null
     private var centering: ShortDocumentCentering? = null
+    private var measuredDocument: PdfDocument? = null
     private var searchBar: View? = null
     private var searchBarPadding = 0
     private var statusBarHeight = 0
@@ -81,14 +82,16 @@ class ReaderFragment : PdfViewerFragment() {
         }
     }
 
-    private val zoomWatcher = object : PdfView.OnViewportChangedListener {
+    private val viewportWatcher = object : PdfView.OnViewportChangedListener {
         override fun onViewportChanged(
             firstVisiblePage: Int,
             visiblePagesCount: Int,
             pageLocations: SparseArray<RectF>,
             zoomLevel: Float,
         ) {
-            (pageView?.pdfDocument as? PreloadingDocument)?.setZoom(zoomLevel)
+            val document = pageView?.pdfDocument ?: return
+            (document as? PreloadingDocument)?.setZoom(zoomLevel)
+            if (firstVisiblePage + visiblePagesCount == document.pageCount) centerWhenShort(document)
         }
     }
 
@@ -111,6 +114,7 @@ class ReaderFragment : PdfViewerFragment() {
         super.onDestroyView()
         pageView = null
         centering = null
+        measuredDocument = null
         searchBar = null
     }
 
@@ -135,16 +139,17 @@ class ReaderFragment : PdfViewerFragment() {
         keepClearOfControls()
         fadeSearchCursor()
         watchSearch()
-        pdfView.addOnViewportChangedListener(zoomWatcher)
+        pdfView.addOnViewportChangedListener(viewportWatcher)
         pdfView.addOnFirstContentLoadListener { if (isAdded) host.onFirstPageReady() }
     }
 
     override fun onLoadDocumentSuccess(document: PdfDocument) {
-        centerWhenShort(document)
         host.onDocumentLoaded(document.pageCount, document.isFeatureSupported(PdfFeature.SEARCH))
     }
 
     private fun centerWhenShort(document: PdfDocument) {
+        if (document === measuredDocument) return
+        measuredDocument = document
         val lastPage = document.pageCount - 1
         viewLifecycleOwner.lifecycleScope.launch {
             val height = runCatching { document.getPageInfo(lastPage).height }.getOrNull() ?: return@launch

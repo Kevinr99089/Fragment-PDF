@@ -23,6 +23,7 @@ class FakePdfEngine(
     private val status: Int = STATUS_SUCCESS,
     private val rendering: CountDownLatch = CountDownLatch(0),
     private val renderingTimeMs: Long = 0,
+    private val measuring: (Int) -> Unit = {},
     private val background: (Int) -> Int = { Color.WHITE },
 ) {
 
@@ -44,7 +45,7 @@ class FakePdfEngine(
         "asBinder" -> binder
         "openPdfDocument" -> status
         "numPages" -> pageCount
-        "getPageDimensions" -> Dimensions(PAGE_WIDTH, PAGE_HEIGHT)
+        "getPageDimensions" -> Dimensions(PAGE_WIDTH, PAGE_HEIGHT).also { measuring(arguments[0] as Int) }
         "getPageBitmap" -> drawPage(arguments[0] as Int, arguments[1] as Int, arguments[2] as Int)
         "getTileBitmap" -> drawTile(arguments.map { it as? Int ?: 0 })
         else -> when (method.returnType) {

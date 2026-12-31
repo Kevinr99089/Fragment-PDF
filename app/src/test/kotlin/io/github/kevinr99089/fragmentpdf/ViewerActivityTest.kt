@@ -24,6 +24,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.google.android.material.loadingindicator.LoadingIndicator
 import java.io.File
 import java.time.Duration
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
@@ -36,6 +37,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowLooper
 import org.robolectric.shadows.ThreeButtonPhone
@@ -112,6 +114,37 @@ class ViewerActivityTest {
             val shape = activity.loadingShape()
             rendering.countDown()
             assertEquals(activity.getColor(android.R.color.system_primary_dark), shape.getPixel(shape.width / 2, shape.height / 2))
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h780dp-xhdpi")
+    fun `scrolls before every page has been measured`() {
+        val lastPages = CountDownLatch(1)
+        val measured = CopyOnWriteArrayList<Int>()
+        val engine = FakePdfEngine(
+            pageCount = 24,
+            measuring = { page ->
+                measured += page
+                if (page in 3..22) lastPages.await(10, TimeUnit.SECONDS)
+            },
+        )
+        engine.install(context)
+        launch { activity ->
+            waitForDocument(activity)
+            waitUntil("first page") {
+                activity.drawOnce()
+                !activity.loading.isVisible
+            }
+            val view = activity.findViewById<PdfView>(androidx.pdf.R.id.pdfView)
+            repeat(10) {
+                view.scrollBy(0, 40)
+                view.viewTreeObserver.dispatchOnPreDraw()
+            }
+            val position = view.scrollY
+            lastPages.countDown()
+            assertEquals(400, position)
+            assertFalse("Measured $measured", 23 in measured)
         }
     }
 
