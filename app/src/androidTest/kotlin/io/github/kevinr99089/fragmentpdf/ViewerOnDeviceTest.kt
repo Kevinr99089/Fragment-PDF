@@ -19,6 +19,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
 import androidx.pdf.EditablePdfDocument
 import androidx.pdf.PdfDocument
 import androidx.pdf.PdfPoint
@@ -175,6 +176,89 @@ class ViewerOnDeviceTest {
             report("white flashes: $flashes, pages reached: ${onMain { view.firstVisiblePage + view.visiblePagesCount }}")
             assertEquals(0, flashes)
         }
+    }
+
+    @Test
+    fun pageHandleCanBeDraggedFromTheEdge() {
+        val intent = Intent(context, ViewerActivity::class.java)
+            .setAction(Intent.ACTION_VIEW)
+            .setDataAndType(TestPdfProvider.DARK_URI, PDF_MIME_TYPE)
+        ActivityScenario.launch<ViewerActivity>(intent).use { scenario ->
+            lateinit var activity: ViewerActivity
+            scenario.onActivity { activity = it }
+            val view = activity.findViewById<PdfView>(androidx.pdf.R.id.pdfView)
+            val handle = activity.findViewById<View>(R.id.page_handle)
+            waitUntil("dark document") {
+                onMain { view.visiblePagesCount > 0 && !activity.findViewById<View>(R.id.loading).isShown }
+            }
+            showControls(view)
+            waitUntil("page handle") { onMain { handle.isShown && handle.alpha == 1f } }
+            val width = onMain { activity.window.decorView.width }
+            val start = onMain { handle.y + handle.height / 2 }
+            val before = onMain { view.scrollY }
+            val downTime = SystemClock.uptimeMillis()
+            val finger = PointF(width - 14f, start)
+            touch(MotionEvent.ACTION_DOWN, downTime, finger)
+            val gaps = (1..60).map { step ->
+                if (step <= 10) finger.offset(-20f, 2f) else finger.offset(0f, 14f)
+                touch(MotionEvent.ACTION_MOVE, downTime, finger)
+                SystemClock.sleep(16)
+                onMain { finger.y - (handle.y + handle.height / 2) }.toInt()
+            }
+            SystemClock.sleep(200)
+            takeScreenshot("handle.png")
+            val reached = onMain { view.scrollY }
+            val settled = onMain { finger.y - (handle.y + handle.height / 2) }.toInt()
+            val screen = onMain { activity.window.decorView.height }
+            touch(MotionEvent.ACTION_MOVE, downTime, PointF(finger.x, screen - 5f))
+            SystemClock.sleep(800)
+            takeScreenshot("handle-bottom.png")
+            val bottom = onMain { screen - handle.y - handle.height }
+            val lastPage = onMain { view.firstVisiblePage + view.visiblePagesCount }
+            touch(MotionEvent.ACTION_MOVE, downTime, PointF(finger.x, 5f))
+            SystemClock.sleep(800)
+            takeScreenshot("handle-top.png")
+            report("handle at the end: $bottom px from the bottom, page $lastPage; at the start: ${onMain { handle.y }} px from the top, position ${onMain { view.scrollY }}")
+            touch(MotionEvent.ACTION_UP, downTime, PointF(finger.x, 5f))
+            SystemClock.sleep(500)
+            report("page handle: scrolled from $before to $reached, distance to the finger while moving ${gaps.max()} px, then $settled px")
+            assertEquals("Closed by the back gesture", Lifecycle.State.RESUMED, scenario.state)
+            assertTrue("$before then $reached", reached > before + 1_000)
+            assertTrue("$settled px away", settled in -2..2)
+            onMain { view.fastScrollVisibility = PdfView.FastScrollVisibility.AUTO_HIDE }
+            waitUntil("hidden handle") { onMain { !handle.isShown } }
+
+            showControls(view)
+            waitUntil("hidden handle again") { onMain { !handle.isShown } }
+            val swipe = SystemClock.uptimeMillis()
+            touch(MotionEvent.ACTION_DOWN, swipe, PointF(width - 14f, start))
+            for (step in 1..15) {
+                touch(MotionEvent.ACTION_MOVE, swipe, PointF(width - 14f - step * 20, start + step * 2))
+                SystemClock.sleep(16)
+            }
+            touch(MotionEvent.ACTION_UP, swipe, PointF(width - 314f, start + 30))
+            SystemClock.sleep(1_500)
+            report("the same swipe without the handle: ${scenario.state}")
+        }
+    }
+
+    /** Android only offers the back gesture at once when its bars are on screen. */
+    private fun showControls(view: PdfView) {
+        onMain { view.scrollBy(0, 300) }
+        SystemClock.sleep(1_500)
+        if (!areBarsVisible(view)) {
+            val start = SystemClock.uptimeMillis()
+            val page = onMain { PointF(view.width / 2f, view.height / 2f) }
+            touch(MotionEvent.ACTION_DOWN, start, page)
+            SystemClock.sleep(50)
+            touch(MotionEvent.ACTION_UP, start, page)
+        }
+        waitUntil("bars") { areBarsVisible(view) }
+        SystemClock.sleep(1_000)
+    }
+
+    private fun areBarsVisible(view: View): Boolean = onMain {
+        requireNotNull(ViewCompat.getRootWindowInsets(view)).isVisible(WindowInsetsCompat.Type.navigationBars())
     }
 
     @Test
