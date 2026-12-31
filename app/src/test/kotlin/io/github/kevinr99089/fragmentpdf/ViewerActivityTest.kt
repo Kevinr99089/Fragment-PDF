@@ -17,6 +17,7 @@ import android.widget.TextView
 import androidx.core.content.IntentCompat
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsAnimationCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.marginBottom
@@ -394,6 +395,51 @@ class ViewerActivityTest {
     }
 
     @Test
+    @Config(qualifiers = "w360dp-h780dp-xhdpi")
+    fun `adapts to every kind of keyboard`() {
+        FakePdfEngine(pageCount = 1).install(context)
+        launch { activity ->
+            waitForDocument(activity)
+            activity.action(R.id.action_search).performClick()
+            activity.settle()
+            val searchBar = activity.findViewById<View>(androidx.pdf.R.id.searchViewContainer).parent as View
+            val resting = searchBar.paddingBottom
+            val lifted = resting - activity.navigationBar.height
+
+            activity.showKeyboard(height = 500)
+            assertEquals("Without animation", lifted, searchBar.paddingBottom)
+            activity.showKeyboard(height = 700)
+            assertEquals("Taller, with emojis", lifted, searchBar.paddingBottom)
+            activity.settle()
+            assertTrue(activity.pdfView.paddingBottom > 700)
+            activity.showKeyboard(height = 0)
+            assertEquals("Floating or closed", resting, searchBar.paddingBottom)
+
+            activity.reader.onKeyboardStarted()
+            activity.showKeyboard(height = 500)
+            assertEquals("Slow to start", resting, searchBar.paddingBottom)
+            ShadowLooper.idleMainLooper(600, TimeUnit.MILLISECONDS)
+            assertEquals("Never says it has stopped", lifted, searchBar.paddingBottom)
+        }
+    }
+
+    @Test
+    fun `survives a keyboard that is still moving after closing`() {
+        lateinit var activity: ViewerActivity
+        ActivityScenario.launch<ViewerActivity>(viewIntent()).use { scenario ->
+            scenario.onActivity {
+                activity = it
+                waitForDocument(it)
+                it.action(R.id.action_search).performClick()
+                it.settle()
+            }
+        }
+        assertTrue(activity.isDestroyed)
+        activity.moveKeyboard(height = 200)
+        ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS)
+    }
+
+    @Test
     fun `asks Android not to move the window with the keyboard`() {
         val info = context.packageManager.getActivityInfo(ComponentName(context, ViewerActivity::class.java), 0)
         assertEquals(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE, info.softInputMode)
@@ -496,6 +542,17 @@ class ViewerActivityTest {
             .build()
         ViewCompat.dispatchApplyWindowInsets(findViewById(R.id.root), insets)
         ShadowLooper.idleMainLooper(1, TimeUnit.MILLISECONDS)
+    }
+
+    private fun ViewerActivity.moveKeyboard(height: Int) {
+        val keyboard = WindowInsetsCompat.Type.ime()
+        val insets = WindowInsetsCompat.Builder().setInsets(keyboard, Insets.of(0, 0, 0, height)).build()
+        val animation = WindowInsetsAnimationCompat(keyboard, null, 300)
+        with(keyboardFollower) {
+            onPrepare(animation)
+            onProgress(insets, listOf(animation))
+            onEnd(animation)
+        }
     }
 
     private fun ViewerActivity.settle() = repeat(60) {

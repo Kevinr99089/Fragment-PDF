@@ -77,6 +77,7 @@ class ReaderFragment : PdfViewerFragment() {
     private var navigationBarHeight = 0
     private var keyboardHeight = 0
     private var isKeyboardMoving = false
+    private val keyboardTimeout = Runnable(::onKeyboardStopped)
 
     private val host: Host
         get() = requireActivity() as Host
@@ -119,13 +120,23 @@ class ReaderFragment : PdfViewerFragment() {
 
     fun onKeyboardStarted() {
         isKeyboardMoving = true
+        expectKeyboardToStop()
     }
 
-    fun onKeyboardMoved(height: Int) = liftSearchBar(height)
+    fun onKeyboardMoved(height: Int) {
+        liftSearchBar(height)
+        expectKeyboardToStop()
+    }
 
     fun onKeyboardStopped() {
+        searchBar?.removeCallbacks(keyboardTimeout)
         isKeyboardMoving = false
         liftSearchBar(keyboardHeight)
+    }
+
+    private fun expectKeyboardToStop() {
+        searchBar?.removeCallbacks(keyboardTimeout)
+        searchBar?.postDelayed(keyboardTimeout, KEYBOARD_TIMEOUT_MS)
     }
 
     override fun onDestroyView() {
@@ -242,5 +253,6 @@ class ReaderFragment : PdfViewerFragment() {
     private companion object {
         const val KEY_PASSWORD_PROTECTED = "passwordProtected"
         const val ELLIPSIS = "…"
+        const val KEYBOARD_TIMEOUT_MS = 500L
     }
 }

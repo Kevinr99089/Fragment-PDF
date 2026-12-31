@@ -18,6 +18,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.activity.viewModels
 import androidx.annotation.StringRes
+import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -52,8 +53,34 @@ class ViewerActivity : AppCompatActivity(), ReaderFragment.Host {
     private val glassSurfaces: List<GlassLayout>
         get() = listOf(binding.topBar, binding.navigationBar, binding.toolbarGlass, binding.searchGlass)
 
-    private val reader: ReaderFragment
-        get() = binding.reader.getFragment()
+    private val reader: ReaderFragment by lazy { binding.reader.getFragment() }
+
+    @VisibleForTesting
+    val keyboardFollower = object : WindowInsetsAnimationCompat.Callback(DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
+        private var current: WindowInsetsAnimationCompat? = null
+
+        override fun onPrepare(animation: WindowInsetsAnimationCompat) {
+            if (animation.typeMask and WindowInsetsCompat.Type.ime() == 0) return
+            current = animation
+            reader.onKeyboardStarted()
+        }
+
+        override fun onProgress(
+            insets: WindowInsetsCompat,
+            runningAnimations: List<WindowInsetsAnimationCompat>,
+        ): WindowInsetsCompat {
+            if (current in runningAnimations) {
+                reader.onKeyboardMoved(insets.getInsets(WindowInsetsCompat.Type.ime()).bottom)
+            }
+            return insets
+        }
+
+        override fun onEnd(animation: WindowInsetsAnimationCompat) {
+            if (animation != current) return
+            current = null
+            reader.onKeyboardStopped()
+        }
+    }
 
     private val saveCopy = registerForActivityResult(CreateDocument(PDF_MIME_TYPE)) { destination ->
         val source = intent.data
@@ -80,7 +107,7 @@ class ViewerActivity : AppCompatActivity(), ReaderFragment.Host {
 
         glassSurfaces.forEach { it.source = binding.glassSource }
         keepContentClearOfSystemBars()
-        followKeyboard()
+        ViewCompat.setWindowInsetsAnimationCallback(binding.root, keyboardFollower)
         binding.loadingIndicator.useStillShapeWithoutAnimations()
         connectActions()
         onBackPressedDispatcher.addCallback(this, closeSearchOnBack)
@@ -284,35 +311,6 @@ class ViewerActivity : AppCompatActivity(), ReaderFragment.Host {
             view.doOnNextLayout { placeBars() }
             insets
         }
-    }
-
-    private fun followKeyboard() {
-        val callback = object : WindowInsetsAnimationCompat.Callback(DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
-            private var current: WindowInsetsAnimationCompat? = null
-
-            override fun onPrepare(animation: WindowInsetsAnimationCompat) {
-                if (animation.typeMask and WindowInsetsCompat.Type.ime() == 0) return
-                current = animation
-                reader.onKeyboardStarted()
-            }
-
-            override fun onProgress(
-                insets: WindowInsetsCompat,
-                runningAnimations: List<WindowInsetsAnimationCompat>,
-            ): WindowInsetsCompat {
-                if (current in runningAnimations) {
-                    reader.onKeyboardMoved(insets.getInsets(WindowInsetsCompat.Type.ime()).bottom)
-                }
-                return insets
-            }
-
-            override fun onEnd(animation: WindowInsetsAnimationCompat) {
-                if (animation != current) return
-                current = null
-                reader.onKeyboardStopped()
-            }
-        }
-        ViewCompat.setWindowInsetsAnimationCallback(binding.root, callback)
     }
 
     private companion object {
