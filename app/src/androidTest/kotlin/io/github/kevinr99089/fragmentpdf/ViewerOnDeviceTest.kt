@@ -11,7 +11,11 @@ import android.util.Log
 import android.view.Choreographer
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewTreeObserver
 import android.widget.TextView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.pdf.EditablePdfDocument
 import androidx.pdf.PdfDocument
 import androidx.pdf.PdfPoint
@@ -168,6 +172,97 @@ class ViewerOnDeviceTest {
     }
 
     @Test
+    fun keyboardOnlyLiftsTheSearchBar() = openKeyboard { activity, navigationBarTops, pages ->
+        val screen = onMain { activity.window.decorView.height }
+        val navigationBar = activity.findViewById<View>(R.id.navigation_bar)
+        val searchBar = activity.findViewById<View>(androidx.pdf.R.id.searchViewContainer).parent as View
+        val keyboardTop = screen - onMain { activity.keyboardHeight() }
+        takeScreenshot("keyboard.png")
+        report("keyboard top: $keyboardTop, search bar bottom: ${bottomOf(searchBar)}")
+        report("navigation glass: highest ${navigationBarTops.min()}, expected ${screen - navigationBar.height}")
+        report("page positions while the keyboard opens: ${pages.zipWithNext().filter { it.first != it.second }.map { it.second }}")
+        assertEquals(keyboardTop, bottomOf(searchBar))
+        assertEquals(screen - navigationBar.height, navigationBarTops.min())
+        assertEquals(screen, bottomOf(navigationBar))
+    }
+
+    @Test
+    fun searchBarMovesWithTheKeyboard() {
+        instrumentation.uiAutomation.executeShellCommand("settings put global animator_duration_scale 1").close()
+        SystemClock.sleep(1_000)
+        try {
+            openKeyboard { activity, _, _ ->
+                val field = activity.findViewById<View>(androidx.pdf.R.id.searchQueryBox)
+                val closing = trackBottom(activity) {
+                    onMain { WindowCompat.getInsetsController(activity.window, field).hide(WindowInsetsCompat.Type.ime()) }
+                }
+                val opening = trackBottom(activity) { tap(field) }
+                report("search bar while the keyboard closes: $closing")
+                report("search bar while the keyboard opens: $opening")
+                assertTrue("Only ${closing.size} and ${opening.size} positions", closing.size > 2 && opening.size > 2)
+                assertEquals("Jumped up while closing", closing.sorted(), closing)
+                assertEquals("Dropped while opening", opening.sortedDescending(), opening)
+            }
+        } finally {
+            instrumentation.uiAutomation.executeShellCommand("settings put global animator_duration_scale 0").close()
+        }
+    }
+
+    private fun trackBottom(activity: ViewerActivity, action: () -> Unit): List<Int> {
+        val content = activity.findViewById<View>(androidx.pdf.R.id.searchViewContainer)
+        val positions = mutableListOf<Int>()
+        val listener = ViewTreeObserver.OnDrawListener {
+            val bottom = IntArray(2).also(content::getLocationOnScreen)[1] + content.height
+            if (positions.lastOrNull() != bottom) positions += bottom
+        }
+        onMain { content.viewTreeObserver.addOnDrawListener(listener) }
+        action()
+        SystemClock.sleep(2_500)
+        onMain { content.viewTreeObserver.removeOnDrawListener(listener) }
+        return positions
+    }
+
+    private fun openKeyboard(check: (ViewerActivity, List<Int>, List<Int>) -> Unit) {
+        val intent = Intent(context, ViewerActivity::class.java)
+            .setAction(Intent.ACTION_VIEW)
+            .setDataAndType(TestPdfProvider.URI, PDF_MIME_TYPE)
+        ActivityScenario.launch<ViewerActivity>(intent).use { scenario ->
+            lateinit var activity: ViewerActivity
+            scenario.onActivity { activity = it }
+            waitUntil("document") {
+                onMain { !activity.findViewById<View>(R.id.loading).isShown && activity.findViewById<View>(R.id.search_glass).isShown }
+            }
+            SystemClock.sleep(1_000)
+            val navigationBar = activity.findViewById<View>(R.id.navigation_bar)
+            onMain { activity.findViewById<View>(R.id.action_search).performClick() }
+            waitUntil("first keyboard") { onMain { activity.keyboardHeight() > 0 } }
+            val field = activity.findViewById<View>(androidx.pdf.R.id.searchQueryBox)
+            onMain {
+                WindowCompat.getInsetsController(activity.window, field).hide(WindowInsetsCompat.Type.ime())
+            }
+            waitUntil("closed keyboard") { onMain { activity.keyboardHeight() == 0 } }
+            SystemClock.sleep(1_500)
+            tap(field)
+            val tops = mutableListOf<Int>()
+            val pages = mutableListOf<Int>()
+            val view = activity.findViewById<PdfView>(androidx.pdf.R.id.pdfView)
+            val end = SystemClock.uptimeMillis() + 5_000
+            while (SystemClock.uptimeMillis() < end) {
+                pages += onMain { view.scrollY }
+                tops += onMain { IntArray(2).also(navigationBar::getLocationOnScreen)[1] }
+                SystemClock.sleep(8)
+            }
+            waitUntil("keyboard") { onMain { activity.keyboardHeight() > 0 } }
+            check(activity, tops, pages)
+        }
+    }
+
+    private fun bottomOf(view: View): Int = onMain { IntArray(2).also(view::getLocationOnScreen)[1] + view.height }
+
+    private fun ViewerActivity.keyboardHeight(): Int =
+        requireNotNull(ViewCompat.getRootWindowInsets(window.decorView)).getInsets(WindowInsetsCompat.Type.ime()).bottom
+
+    @Test
     fun explainsThatAnInvalidFileCannotBeOpened() {
         val intent = Intent(context, ViewerActivity::class.java)
             .setAction(Intent.ACTION_VIEW)
@@ -246,6 +341,15 @@ class ViewerOnDeviceTest {
         val duringDrag = updates.get()
         job?.join()
         return duringDrag
+    }
+
+    private fun tap(view: View) {
+        val location = IntArray(2).also { onMain { view.getLocationOnScreen(it) } }
+        val point = PointF(location[0] + view.width / 2f, location[1] + view.height / 2f)
+        val start = SystemClock.uptimeMillis()
+        touch(MotionEvent.ACTION_DOWN, start, point)
+        SystemClock.sleep(50)
+        touch(MotionEvent.ACTION_UP, start, point)
     }
 
     private fun press(point: PointF) {

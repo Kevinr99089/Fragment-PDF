@@ -23,7 +23,8 @@
             android:name=".ViewerActivity"
             android:autoRemoveFromRecents="true"
             android:documentLaunchMode="intoExisting"
-            android:exported="true">
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />

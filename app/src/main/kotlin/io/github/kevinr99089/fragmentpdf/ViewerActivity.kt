@@ -1,11 +1,9 @@
 package io.github.kevinr99089.fragmentpdf
 
-import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Color
-import android.graphics.drawable.InsetDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -20,9 +18,11 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.activity.viewModels
 import androidx.annotation.StringRes
+import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsAnimationCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.doOnNextLayout
@@ -36,7 +36,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.R as MaterialR
 import com.google.android.material.color.MaterialColors
-import com.google.android.material.shape.MaterialShapes
 import com.google.android.material.snackbar.Snackbar
 import io.github.kevinr99089.fragmentpdf.databinding.ActivityViewerBinding
 import kotlinx.coroutines.Job
@@ -54,8 +53,34 @@ class ViewerActivity : AppCompatActivity(), ReaderFragment.Host {
     private val glassSurfaces: List<GlassLayout>
         get() = listOf(binding.topBar, binding.navigationBar, binding.toolbarGlass, binding.searchGlass)
 
-    private val reader: ReaderFragment
-        get() = binding.reader.getFragment()
+    private val reader: ReaderFragment by lazy { binding.reader.getFragment() }
+
+    @VisibleForTesting
+    val keyboardFollower = object : WindowInsetsAnimationCompat.Callback(DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
+        private var current: WindowInsetsAnimationCompat? = null
+
+        override fun onPrepare(animation: WindowInsetsAnimationCompat) {
+            if (animation.typeMask and WindowInsetsCompat.Type.ime() == 0) return
+            current = animation
+            reader.onKeyboardStarted()
+        }
+
+        override fun onProgress(
+            insets: WindowInsetsCompat,
+            runningAnimations: List<WindowInsetsAnimationCompat>,
+        ): WindowInsetsCompat {
+            if (current in runningAnimations) {
+                reader.onKeyboardMoved(insets.getInsets(WindowInsetsCompat.Type.ime()).bottom)
+            }
+            return insets
+        }
+
+        override fun onEnd(animation: WindowInsetsAnimationCompat) {
+            if (animation != current) return
+            current = null
+            reader.onKeyboardStopped()
+        }
+    }
 
     private val saveCopy = registerForActivityResult(CreateDocument(PDF_MIME_TYPE)) { destination ->
         val source = intent.data
@@ -82,7 +107,8 @@ class ViewerActivity : AppCompatActivity(), ReaderFragment.Host {
 
         glassSurfaces.forEach { it.source = binding.glassSource }
         keepContentClearOfSystemBars()
-        useStillShapeWithoutAnimations()
+        ViewCompat.setWindowInsetsAnimationCallback(binding.root, keyboardFollower)
+        binding.loadingIndicator.useStillShapeWithoutAnimations()
         connectActions()
         onBackPressedDispatcher.addCallback(this, closeSearchOnBack)
         showDocumentActions(search = false, print = false)
@@ -223,14 +249,6 @@ class ViewerActivity : AppCompatActivity(), ReaderFragment.Host {
         binding.actionPrint.isVisible = print
     }
 
-    @SuppressLint("RestrictedApi")
-    private fun useStillShapeWithoutAnimations() {
-        val indicator = binding.loadingIndicator
-        val margin = (indicator.containerWidth - indicator.indicatorSize) / 2
-        val shape = MaterialShapes.createShapeDrawable(MaterialShapes.SOFT_BURST)
-        indicator.drawable.staticDummyDrawable = InsetDrawable(shape, margin)
-    }
-
     private fun showLoading() {
         loadingTimeout?.cancel()
         binding.loading.animate().cancel()
@@ -284,12 +302,12 @@ class ViewerActivity : AppCompatActivity(), ReaderFragment.Host {
             val bars = insets.getInsetsIgnoringVisibility(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
             )
-            val isKeyboardOpen = insets.isVisible(WindowInsetsCompat.Type.ime())
+            val keyboard = insets.getInsets(WindowInsetsCompat.Type.ime())
             view.updatePadding(left = bars.left, right = bars.right)
             binding.topBar.updatePadding(top = bars.top)
             binding.navigationBar.updateLayoutParams { height = bars.bottom }
             binding.actions.updateLayoutParams<ViewGroup.MarginLayoutParams> { bottomMargin = bars.bottom }
-            reader.setSystemBars(bars.top, bars.bottom, isKeyboardOpen)
+            reader.setSystemBars(bars.top, bars.bottom, keyboard.bottom)
             view.doOnNextLayout { placeBars() }
             insets
         }
