@@ -60,7 +60,7 @@
                     android:contentDescription="@string/action_close"
                     android:tooltipText="@string/action_close"
                     app:backgroundTint="@color/glass_button"
-                    app:icon="@drawable/ic_back" />
+                    app:icon="@drawable/ic_close" />
 
                 <LinearLayout
                     android:layout_width="0dp"

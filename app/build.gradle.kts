@@ -13,8 +13,8 @@ android {
         applicationId = "io.github.kevinr99089.fragmentpdf"
         minSdk = 28
         targetSdk = 37
-        versionCode = 21
-        versionName = "1.1.0"
+        versionCode = 22
+        versionName = "1.1.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
