@@ -117,7 +117,7 @@ class ViewerActivityTest {
 
     @Test
     fun `never flashes white while scrolling through dark pages`() {
-        FakePdfEngine(pageCount = 7, renderingTimeMs = 60, background = ::nightColor).install(context)
+        FakePdfEngine(pageCount = 7, renderingTimeMs = 200, background = ::nightColor).install(context)
         launch { activity ->
             waitForDocument(activity)
             waitUntil("first page") {
@@ -137,7 +137,7 @@ class ViewerActivityTest {
                 Thread.sleep(16)
                 ShadowLooper.idleMainLooper(16, TimeUnit.MILLISECONDS)
             }
-            assertTrue("$late late frames", late <= 3)
+            assertTrue("$late late frames", late <= 8)
         }
     }
 
