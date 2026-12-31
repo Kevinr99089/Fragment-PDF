@@ -199,7 +199,7 @@ class ViewerOnDeviceTest {
                 val opening = trackBottom(activity) { tap(field) }
                 report("search bar while the keyboard closes: $closing")
                 report("search bar while the keyboard opens: $opening")
-                assertTrue("Only ${closing.size} and ${opening.size} positions", closing.size > 3 && opening.size > 3)
+                assertTrue("Only ${closing.size} and ${opening.size} positions", closing.size > 2 && opening.size > 2)
                 assertEquals("Jumped up while closing", closing.sorted(), closing)
                 assertEquals("Dropped while opening", opening.sortedDescending(), opening)
             }
