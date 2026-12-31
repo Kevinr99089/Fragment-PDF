@@ -22,6 +22,8 @@ class FakePdfEngine(
     private val pageCount: Int = 3,
     private val status: Int = STATUS_SUCCESS,
     private val rendering: CountDownLatch = CountDownLatch(0),
+    private val renderingTimeMs: Long = 0,
+    private val background: (Int) -> Int = { Color.WHITE },
 ) {
 
     private val remote = Proxy.newProxyInstance(
@@ -57,9 +59,10 @@ class FakePdfEngine(
 
     private fun drawTile(values: List<Int>): Bitmap {
         rendering.await(10, TimeUnit.SECONDS)
+        Thread.sleep(renderingTimeMs)
         val (page, width, height, pageWidth) = values
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap).apply { drawColor(Color.WHITE) }
+        val canvas = Canvas(bitmap).apply { drawColor(background(page)) }
         val scale = pageWidth.toFloat() / PAGE_WIDTH
         canvas.translate(-values[5].toFloat(), -values[6].toFloat())
         canvas.scale(scale, scale)

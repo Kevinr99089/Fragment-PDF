@@ -1,14 +1,15 @@
 package io.github.kevinr99089.fragmentpdf
 
+import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.drawable.InsetDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.print.PrintManager
-import android.provider.Settings
 import android.text.format.Formatter
 import android.view.View
 import android.view.ViewGroup
@@ -35,6 +36,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.R as MaterialR
 import com.google.android.material.color.MaterialColors
+import com.google.android.material.shape.MaterialShapes
 import com.google.android.material.snackbar.Snackbar
 import io.github.kevinr99089.fragmentpdf.databinding.ActivityViewerBinding
 import kotlinx.coroutines.Job
@@ -80,7 +82,7 @@ class ViewerActivity : AppCompatActivity(), ReaderFragment.Host {
 
         glassSurfaces.forEach { it.source = binding.glassSource }
         keepContentClearOfSystemBars()
-        if (areAnimationsDisabled()) showStillSpinner()
+        useStillShapeWithoutAnimations()
         connectActions()
         onBackPressedDispatcher.addCallback(this, closeSearchOnBack)
         showDocumentActions(search = false, print = false)
@@ -221,12 +223,12 @@ class ViewerActivity : AppCompatActivity(), ReaderFragment.Host {
         binding.actionPrint.isVisible = print
     }
 
-    private fun areAnimationsDisabled(): Boolean =
-        Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
-
-    private fun showStillSpinner() {
-        binding.spinner.isIndeterminate = false
-        binding.spinner.progress = STILL_SPINNER_PROGRESS
+    @SuppressLint("RestrictedApi")
+    private fun useStillShapeWithoutAnimations() {
+        val indicator = binding.loadingIndicator
+        val margin = (indicator.containerWidth - indicator.indicatorSize) / 2
+        val shape = MaterialShapes.createShapeDrawable(MaterialShapes.SOFT_BURST)
+        indicator.drawable.staticDummyDrawable = InsetDrawable(shape, margin)
     }
 
     private fun showLoading() {
@@ -296,7 +298,6 @@ class ViewerActivity : AppCompatActivity(), ReaderFragment.Host {
     private companion object {
         const val DEFAULT_FILE_NAME = "document.pdf"
         const val FIRST_PAGE_TIMEOUT_MS = 30_000L
-        const val STILL_SPINNER_PROGRESS = 75
         const val FADE_MS = 150L
         const val CONTROLS_ANIMATION_MS = 300L
         val CONTROLS_INTERPOLATOR = PathInterpolator(0.05f, 0.7f, 0.1f, 1f)

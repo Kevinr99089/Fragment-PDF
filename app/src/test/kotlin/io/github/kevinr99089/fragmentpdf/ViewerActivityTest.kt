@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import android.net.Uri
 import android.os.SystemClock
 import android.provider.Settings
@@ -20,13 +21,14 @@ import androidx.pdf.PdfPoint
 import androidx.pdf.view.PdfView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
-import com.google.android.material.progressindicator.CircularProgressIndicator
+import com.google.android.material.loadingindicator.LoadingIndicator
 import java.io.File
 import java.time.Duration
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -85,18 +87,58 @@ class ViewerActivityTest {
     }
 
     @Test
-    fun `spins with the accent color of the system palette`() {
+    fun `loading shape moves with the accent color of the system palette`() {
         setAnimationScale(1f)
+        val rendering = CountDownLatch(1)
+        FakePdfEngine(rendering = rendering).install(context)
         launch { activity ->
-            assertTrue(activity.spinner.isIndeterminate)
-            assertEquals(activity.getColor(android.R.color.system_primary_dark), activity.spinner.indicatorColor.single())
+            activity.loadingIndicator.isVisible = false
+            activity.loadingIndicator.isVisible = true
+            val before = activity.loadingShape()
+            ShadowLooper.idleMainLooper(300, TimeUnit.MILLISECONDS)
+            val after = activity.loadingShape()
+            rendering.countDown()
+            val color = activity.getColor(android.R.color.system_primary_dark)
+            assertTrue(color in before.pixels())
+            assertFalse(before.sameAs(after))
         }
     }
 
     @Test
-    fun `shows a still circle when animations are off`() = launch { activity ->
-        assertFalse(activity.spinner.isIndeterminate)
-        assertEquals(75, activity.spinner.progress)
+    fun `shows a still shape instead of an arrow when animations are off`() {
+        val rendering = CountDownLatch(1)
+        FakePdfEngine(rendering = rendering).install(context)
+        launch { activity ->
+            val shape = activity.loadingShape()
+            rendering.countDown()
+            assertEquals(activity.getColor(android.R.color.system_primary_dark), shape.getPixel(shape.width / 2, shape.height / 2))
+        }
+    }
+
+    @Test
+    fun `never flashes white while scrolling through dark pages`() {
+        FakePdfEngine(pageCount = 7, renderingTimeMs = 200, background = ::nightColor).install(context)
+        launch { activity ->
+            waitForDocument(activity)
+            waitUntil("first page") {
+                activity.drawOnce()
+                !activity.loading.isVisible
+            }
+            val view = activity.findViewById<PdfView>(androidx.pdf.R.id.pdfView)
+            var late = 0
+            repeat(150) {
+                view.scrollBy(0, 12)
+                val frame = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+                view.draw(Canvas(frame).apply { translate(-view.scrollX.toFloat(), -view.scrollY.toFloat()) })
+                for (y in 0 until frame.height) assertNotEquals("$it: $y", Color.WHITE, frame.getPixel(2, y))
+                val page = view.firstVisiblePage + view.visiblePagesCount - 1
+                val top = requireNotNull(view.pdfToViewPoint(PdfPoint(page, 0f, 0f))).y.toInt() + 4
+                if (top in 0 until frame.height && frame.getPixel(2, top) != nightColor(page)) late++
+                Thread.sleep(16)
+                ShadowLooper.idleMainLooper(16, TimeUnit.MILLISECONDS)
+            }
+            assertTrue("$late late frames", late <= 8)
+        }
     }
 
     @Test
@@ -316,8 +358,18 @@ class ViewerActivityTest {
         view.draw(Canvas(Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)))
     }
 
-    private val ViewerActivity.spinner: CircularProgressIndicator
-        get() = findViewById(R.id.spinner)
+    private fun ViewerActivity.loadingShape(): Bitmap {
+        val view = loadingIndicator
+        return Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888).also { view.draw(Canvas(it)) }
+    }
+
+    private fun nightColor(page: Int) = Color.rgb(10 + page * 5, 10, 20)
+
+    private fun Bitmap.pixels(): Set<Int> =
+        IntArray(width * height).also { getPixels(it, 0, width, 0, 0, width, height) }.toSet()
+
+    private val ViewerActivity.loadingIndicator: LoadingIndicator
+        get() = findViewById(R.id.loading_indicator)
 
     private val ViewerActivity.loading: View
         get() = findViewById(R.id.loading)
