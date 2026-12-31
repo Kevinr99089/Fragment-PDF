@@ -323,8 +323,9 @@ class ViewerActivityTest {
             assertFalse(progress.isVisible)
             activity.findViewById<EditText>(androidx.pdf.R.id.searchQueryBox).setText("lorem")
             waitUntil("search in progress") { progress.isShown }
-            val count = activity.findViewById<View>(androidx.pdf.R.id.matchStatusTextView)
+            val count = activity.findViewById<TextView>(androidx.pdf.R.id.matchStatusTextView)
             assertTrue(count.isShown && progress.left >= count.right)
+            assertEquals("0 / 0", count.text.toString())
             lastPage.countDown()
             waitUntil("end of the search") { !progress.isVisible }
             assertTrue(count.isShown)

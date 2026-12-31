@@ -9,9 +9,11 @@ import android.util.SparseArray
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
+import android.widget.TextView
 import androidx.core.os.OperationCanceledException
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
@@ -198,6 +200,10 @@ class ReaderFragment : PdfViewerFragment() {
         layoutInflater.inflate(R.layout.search_progress, field)
         val progress = field.findViewById<LoadingIndicator>(R.id.search_progress)
         progress.useStillShapeWithoutAnimations()
+        val count = field.findViewById<TextView>(androidx.pdf.R.id.matchStatusTextView)
+        count.doAfterTextChanged { text ->
+            if (text != null && text.endsWith(ELLIPSIS)) count.text = text.removeSuffix(ELLIPSIS)
+        }
         viewLifecycleOwner.lifecycleScope.launch {
             documentViewModel.isSearching.collectLatest { isSearching ->
                 if (isSearching) delay(SEARCH_PROGRESS_DELAY_MS)
@@ -219,6 +225,7 @@ class ReaderFragment : PdfViewerFragment() {
 
     private companion object {
         const val KEY_PASSWORD_PROTECTED = "passwordProtected"
+        const val ELLIPSIS = "…"
         const val SEARCH_PROGRESS_DELAY_MS = 150L
     }
 }

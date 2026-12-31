@@ -8,6 +8,7 @@ mkdir -p screenshots
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb shell settings put secure show_ime_with_hard_keyboard 1
+adb shell settings put global hide_error_dialogs 1
 adb logcat -c
 adb shell am instrument -w "$package.test/androidx.test.runner.AndroidJUnitRunner" | tee results.txt
 

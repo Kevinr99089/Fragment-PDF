@@ -188,10 +188,10 @@ class ViewerOnDeviceTest {
 
     @Test
     fun reportsWhatHappensWithoutTheKeyboardSetting() = openKeyboard(
-        prepare = { it.window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_UNSPECIFIED) },
+        prepare = { it.window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN) },
     ) { _, navigationBarTops, _ ->
         takeScreenshot("keyboard-before.png")
-        report("without the setting, navigation glass between ${navigationBarTops.min()} and ${navigationBarTops.max()}")
+        report("when Android moves the window, navigation glass between ${navigationBarTops.min()} and ${navigationBarTops.max()}")
     }
 
     private fun openKeyboard(
