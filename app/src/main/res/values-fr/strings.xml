@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">Lecteur Fragment PDF</string>
     <string name="action_search">Rechercher dans le fichier</string>
     <string name="action_share">Partager</string>
     <string name="action_open_with">Ouvrir avec…</string>

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">Čitač Fragment PDF</string>
     <string name="action_search">Pronađi u fajlu</string>
     <string name="action_share">Dijeli</string>
     <string name="action_open_with">Otvori pomoću…</string>

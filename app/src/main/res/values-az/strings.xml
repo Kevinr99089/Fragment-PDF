@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">Fragment PDF oxuyucusu</string>
     <string name="action_search">Faylda axtar</string>
     <string name="action_share">Paylaş</string>
     <string name="action_open_with">Bununla aç…</string>

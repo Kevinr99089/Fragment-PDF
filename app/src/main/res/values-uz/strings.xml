@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">Fragment PDF koʻruvchi</string>
     <string name="action_search">Fayldan topish</string>
     <string name="action_share">Ulashish</string>
     <string name="action_open_with">Quyidagi bilan ochish…</string>

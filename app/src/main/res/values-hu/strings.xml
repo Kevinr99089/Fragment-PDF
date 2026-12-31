@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">Fragment PDF-olvasó</string>
     <string name="action_search">Keresés a fájlban</string>
     <string name="action_share">Megosztás</string>
     <string name="action_open_with">Megnyitás ezzel…</string>

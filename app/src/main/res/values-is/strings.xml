@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">Fragment PDF-lesari</string>
     <string name="action_search">Leita í skrá</string>
     <string name="action_share">Deila</string>
     <string name="action_open_with">Opna með…</string>

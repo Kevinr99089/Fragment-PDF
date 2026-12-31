@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">โปรแกรมอ่าน Fragment PDF</string>
     <string name="action_search">ค้นหาในไฟล์</string>
     <string name="action_share">แชร์</string>
     <string name="action_open_with">เปิดด้วย…</string>

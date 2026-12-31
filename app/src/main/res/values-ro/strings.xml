@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">Cititor Fragment PDF</string>
     <string name="action_search">Caută în fișier</string>
     <string name="action_share">Distribuie</string>
     <string name="action_open_with">Deschide cu…</string>

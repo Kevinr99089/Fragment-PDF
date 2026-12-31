@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">Trình đọc Fragment PDF</string>
     <string name="action_search">Tìm trong tệp</string>
     <string name="action_share">Chia sẻ</string>
     <string name="action_open_with">Mở bằng…</string>

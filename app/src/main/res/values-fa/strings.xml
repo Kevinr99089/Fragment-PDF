@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">نمایشگر Fragment PDF</string>
     <string name="action_search">یافتن در فایل</string>
     <string name="action_share">هم‌رسانی</string>
     <string name="action_open_with">باز کردن با…</string>

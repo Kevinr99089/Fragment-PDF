@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">Fragment PDF irakurgailua</string>
     <string name="action_search">Bilatu fitxategian</string>
     <string name="action_share">Partekatu</string>
     <string name="action_open_with">Ireki honekin…</string>

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">Fragment PDF రీడర్</string>
     <string name="action_search">ఫైల్‌లో కనుగొనండి</string>
     <string name="action_share">షేర్ చేయండి</string>
     <string name="action_open_with">దీనితో తెరవండి…</string>
