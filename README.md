@@ -1,13 +1,13 @@
-<p align="center"><img src="docs/icon.png" width="120" alt="Lecteur Fragment PDF"></p>
+<p align="center"><img src="docs/icon.png" width="120" alt="Fragment PDF"></p>
 
-<h1 align="center">Lecteur Fragment PDF</h1>
+<h1 align="center">Fragment PDF</h1>
 
 <p align="center">A discreet, open source PDF viewer for Android. No icon, no permission.<br><i>Un lecteur PDF discret et open source pour Android. Sans icône, sans permission.</i></p>
 
 <p align="center"><b><a href="../../releases/latest/download/Lecteur-Fragment-PDF.apk">⬇️ Download / Télécharger</a></b></p>
 
 <p align="center">
-  <img src="docs/start.png" width="195" alt="A PDF opened in Lecteur Fragment PDF">
+  <img src="docs/start.png" width="195" alt="A PDF opened in Fragment PDF">
   <img src="docs/reading.png" width="195" alt="Frosted glass bars over the document">
   <img src="docs/selection.png" width="195" alt="Selecting text">
   <img src="docs/search.png" width="195" alt="Searching for a word">
@@ -18,7 +18,7 @@
 <details>
 <summary><b>🇬🇧 English</b></summary>
 
-Lecteur Fragment PDF opens your PDFs on Android, then gets out of the way. No icon, no account, no permission: it only appears when you open a file.
+Fragment PDF opens your PDFs on Android, then gets out of the way. No icon, no account, no permission: it only appears when you open a file.
 
 ### Features
 
@@ -33,7 +33,7 @@ Lecteur Fragment PDF opens your PDFs on Android, then gets out of the way. No ic
 
 1. Download the APK with the link above, then install it.
 2. Do not look for the icon: there is none.
-3. Open a PDF from your files or your emails, then choose **Lecteur Fragment PDF**.
+3. Open a PDF from your files or your emails, then choose **Fragment PDF**.
 
 ### Good to know
 
@@ -47,7 +47,7 @@ Lecteur Fragment PDF opens your PDFs on Android, then gets out of the way. No ic
 <details>
 <summary><b>🇫🇷 Français</b></summary>
 
-Lecteur Fragment PDF ouvre vos PDF sur Android, puis se fait oublier. Pas d'icône, pas de compte, pas de permission : il n'apparaît que lorsque vous ouvrez un fichier.
+Fragment PDF ouvre vos PDF sur Android, puis se fait oublier. Pas d'icône, pas de compte, pas de permission : il n'apparaît que lorsque vous ouvrez un fichier.
 
 ### Fonctionnalités
 
@@ -62,7 +62,7 @@ Lecteur Fragment PDF ouvre vos PDF sur Android, puis se fait oublier. Pas d'icô
 
 1. Téléchargez l'APK avec le lien ci-dessus, puis installez-le.
 2. Ne cherchez pas l'icône : il n'y en a pas.
-3. Ouvrez un PDF depuis vos fichiers ou vos mails, puis choisissez **Lecteur Fragment PDF**.
+3. Ouvrez un PDF depuis vos fichiers ou vos mails, puis choisissez **Fragment PDF**.
 
 ### Bon à savoir
 
@@ -76,7 +76,7 @@ Lecteur Fragment PDF ouvre vos PDF sur Android, puis se fait oublier. Pas d'icô
 <details>
 <summary><b>🇨🇳 简体中文</b></summary>
 
-Lecteur Fragment PDF 可在 Android 上打开 PDF，用完即隐。没有图标、无需账号、无需任何权限：只有在您打开文件时才会出现。
+Fragment PDF 可在 Android 上打开 PDF，用完即隐。没有图标、无需账号、无需任何权限：只有在您打开文件时才会出现。
 
 ### 功能
 
@@ -91,7 +91,7 @@ Lecteur Fragment PDF 可在 Android 上打开 PDF，用完即隐。没有图标�
 
 1. 通过上方链接下载 APK 并安装。
 2. 不用找图标：它没有图标。
-3. 从文件管理器或邮件中打开 PDF，然后选择 **Lecteur Fragment PDF**。
+3. 从文件管理器或邮件中打开 PDF，然后选择 **Fragment PDF**。
 
 ### 须知
 
@@ -107,7 +107,7 @@ Lecteur Fragment PDF 可在 Android 上打开 PDF，用完即隐。没有图标�
 <details>
 <summary><b>🇪🇸 Español</b></summary>
 
-Lecteur Fragment PDF abre sus PDF en Android y luego desaparece. Sin icono, sin cuenta, sin permisos: solo aparece cuando abre un archivo.
+Fragment PDF abre sus PDF en Android y luego desaparece. Sin icono, sin cuenta, sin permisos: solo aparece cuando abre un archivo.
 
 ### Funciones
 
@@ -122,7 +122,7 @@ Lecteur Fragment PDF abre sus PDF en Android y luego desaparece. Sin icono, sin 
 
 1. Descargue el APK con el enlace de arriba e instálelo.
 2. No busque el icono: no hay ninguno.
-3. Abra un PDF desde sus archivos o correos y elija **Lecteur Fragment PDF**.
+3. Abra un PDF desde sus archivos o correos y elija **Fragment PDF**.
 
 ### Información útil
 
@@ -138,7 +138,7 @@ Lecteur Fragment PDF abre sus PDF en Android y luego desaparece. Sin icono, sin 
 <details>
 <summary><b>🇧🇷 Português</b></summary>
 
-O Lecteur Fragment PDF abre seus PDFs no Android e depois some. Sem ícone, sem conta, sem permissões: ele só aparece quando você abre um arquivo.
+O Fragment PDF abre seus PDFs no Android e depois some. Sem ícone, sem conta, sem permissões: ele só aparece quando você abre um arquivo.
 
 ### Recursos
 
@@ -153,7 +153,7 @@ O Lecteur Fragment PDF abre seus PDFs no Android e depois some. Sem ícone, sem 
 
 1. Baixe o APK pelo link acima e instale-o.
 2. Não procure o ícone: não há nenhum.
-3. Abra um PDF a partir dos seus arquivos ou e-mails e escolha **Lecteur Fragment PDF**.
+3. Abra um PDF a partir dos seus arquivos ou e-mails e escolha **Fragment PDF**.
 
 ### Bom saber
 
@@ -169,7 +169,7 @@ O Lecteur Fragment PDF abre seus PDFs no Android e depois some. Sem ícone, sem 
 <details>
 <summary><b>🇩🇪 Deutsch</b></summary>
 
-Lecteur Fragment PDF öffnet Ihre PDFs unter Android und hält sich dann zurück. Kein Symbol, kein Konto, keine Berechtigungen: Die App erscheint nur, wenn Sie eine Datei öffnen.
+Fragment PDF öffnet Ihre PDFs unter Android und hält sich dann zurück. Kein Symbol, kein Konto, keine Berechtigungen: Die App erscheint nur, wenn Sie eine Datei öffnen.
 
 ### Funktionen
 
@@ -184,7 +184,7 @@ Lecteur Fragment PDF öffnet Ihre PDFs unter Android und hält sich dann zurück
 
 1. Laden Sie die APK über den Link oben herunter und installieren Sie sie.
 2. Suchen Sie nicht nach dem Symbol: Es gibt keines.
-3. Öffnen Sie eine PDF aus Ihren Dateien oder E-Mails und wählen Sie **Lecteur Fragment PDF**.
+3. Öffnen Sie eine PDF aus Ihren Dateien oder E-Mails und wählen Sie **Fragment PDF**.
 
 ### Gut zu wissen
 
@@ -200,7 +200,7 @@ Lecteur Fragment PDF öffnet Ihre PDFs unter Android und hält sich dann zurück
 <details>
 <summary><b>🇷🇺 Русский</b></summary>
 
-Lecteur Fragment PDF открывает PDF на Android и не мешает. Без значка, без аккаунта, без разрешений: приложение появляется, только когда вы открываете файл.
+Fragment PDF открывает PDF на Android и не мешает. Без значка, без аккаунта, без разрешений: приложение появляется, только когда вы открываете файл.
 
 ### Возможности
 
@@ -215,7 +215,7 @@ Lecteur Fragment PDF открывает PDF на Android и не мешает. �
 
 1. Скачайте APK по ссылке выше и установите его.
 2. Не ищите значок: его нет.
-3. Откройте PDF из файлов или почты и выберите **Lecteur Fragment PDF**.
+3. Откройте PDF из файлов или почты и выберите **Fragment PDF**.
 
 ### Полезно знать
 
@@ -231,7 +231,7 @@ Lecteur Fragment PDF открывает PDF на Android и не мешает. �
 <details>
 <summary><b>🇯🇵 日本語</b></summary>
 
-Lecteur Fragment PDF は Android で PDF を開き、読み終われば姿を消します。アイコンもアカウントも権限も不要で、ファイルを開いたときだけ現れます。
+Fragment PDF は Android で PDF を開き、読み終われば姿を消します。アイコンもアカウントも権限も不要で、ファイルを開いたときだけ現れます。
 
 ### 機能
 
@@ -246,7 +246,7 @@ Lecteur Fragment PDF は Android で PDF を開き、読み終われば姿を消
 
 1. 上のリンクから APK をダウンロードしてインストールします。
 2. アイコンは探さないでください。ありません。
-3. ファイルやメールから PDF を開き、**Lecteur Fragment PDF** を選びます。
+3. ファイルやメールから PDF を開き、**Fragment PDF** を選びます。
 
 ### 知っておきたいこと
 
