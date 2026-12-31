@@ -47,8 +47,9 @@ import kotlinx.coroutines.launch
 @SuppressLint("RestrictedApi")
 class ReaderFragment : PdfViewerFragment() {
 
-    interface Host {
+    interface Host : PageHandle.Host {
         val searchBar: ViewGroup
+        val pageHandle: View
         fun onLoadingStarted()
         fun onDocumentLoaded(pageCount: Int, isSearchable: Boolean)
         fun onFirstPageReady()
@@ -85,9 +86,12 @@ class ReaderFragment : PdfViewerFragment() {
 
     private var pageView: PdfView? = null
     private var centering: ShortDocumentCentering? = null
+    private var pageHandle: PageHandle? = null
     private var measuredDocument: PdfDocument? = null
     private var spaceAbove = 0
     private var spaceBelow = 0
+    private var handleRoom = 0..0
+    private var handleRoomWhileReading = 0..0
 
     private val host: Host
         get() = requireActivity() as Host
@@ -127,10 +131,17 @@ class ReaderFragment : PdfViewerFragment() {
         reserveSpace()
     }
 
+    fun setHandleRoom(current: IntRange, whileReading: IntRange) {
+        handleRoom = current
+        handleRoomWhileReading = whileReading
+        pageHandle?.setRoom(current, whileReading)
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
         pageView = null
         centering = null
+        pageHandle = null
         measuredDocument = null
     }
 
@@ -149,6 +160,8 @@ class ReaderFragment : PdfViewerFragment() {
     override fun onPdfViewCreated(pdfView: PdfView) {
         pdfView.clipToPadding = false
         centering = ShortDocumentCentering(pdfView).also(pdfView.viewTreeObserver::addOnPreDrawListener)
+        pageHandle = PageHandle(pdfView, host.pageHandle, host).also(pdfView.viewTreeObserver::addOnPreDrawListener)
+        setHandleRoom(handleRoom, handleRoomWhileReading)
         pageView = pdfView
         reserveSpace()
         fadeSearchCursor()

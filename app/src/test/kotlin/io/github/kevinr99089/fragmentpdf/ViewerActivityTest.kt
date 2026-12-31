@@ -504,6 +504,153 @@ class ViewerActivityTest {
         }
     }
 
+    @Test
+    fun `page handle appears while scrolling and leaves afterwards`() {
+        FakePdfEngine(pageCount = 120).install(context)
+        launch { activity ->
+            waitForFirstPage(activity)
+            waitUntil("quiet start") {
+                activity.drawFrame()
+                !activity.pageHandle.isVisible
+            }
+            activity.pdfView.scrollBy(0, 4_000)
+            activity.drawFrame()
+            assertTrue(activity.pageHandle.isVisible)
+            assertTrue("${activity.pageLabel.text}", activity.pageLabel.text.matches(Regex("""\d+(-\d+)? / 120""")))
+            waitUntil("hidden handle") {
+                activity.drawFrame()
+                !activity.pageHandle.isVisible
+            }
+        }
+    }
+
+    @Test
+    fun `page handle goes through the whole document under the finger`() {
+        FakePdfEngine(pageCount = 40).install(context)
+        launch { activity ->
+            waitForFirstPage(activity)
+            val view = activity.pdfView
+            view.scrollBy(0, 10)
+            ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS)
+            activity.drawFrame()
+            val handle = activity.pageHandle
+            val start = SystemClock.uptimeMillis()
+            val grab = handle.translationY + handle.height * 0.75f
+            val before = view.scrollY
+            activity.touchHandle(MotionEvent.ACTION_DOWN, start, grab)
+            assertEquals(before, view.scrollY)
+            for (distance in 20..160 step 20) {
+                activity.touchHandle(MotionEvent.ACTION_MOVE, start, grab + distance)
+                assertEquals(grab + distance, handle.translationY + handle.height * 0.75f, 2f)
+            }
+            waitUntil("measured pages") {
+                activity.touchHandle(MotionEvent.ACTION_MOVE, start, view.height * 2f)
+                view.firstVisiblePage + view.visiblePagesCount == 40
+            }
+            ShadowLooper.idleMainLooper(3, TimeUnit.SECONDS)
+            activity.drawFrame()
+            assertTrue(handle.isVisible)
+            assertEquals(1f, handle.alpha)
+            val reach = activity.resources.getDimension(R.dimen.page_handle_reach)
+            assertTrue(handle.translationY + handle.height >= view.height - reach)
+            activity.touchHandle(MotionEvent.ACTION_MOVE, start, -100f)
+            assertTrue("${handle.translationY}", handle.translationY <= reach)
+            assertEquals(0, view.scrollY)
+            assertFalse("Bars came back under the finger", activity.topBar.translationY == 0f)
+            activity.touchHandle(MotionEvent.ACTION_UP, start, -100f)
+            assertEquals(0, view.firstVisiblePage)
+            waitUntil("handle below the bar") {
+                activity.drawFrame()
+                handle.translationY >= activity.topBar.bottom
+            }
+            waitUntil("hidden handle") {
+                activity.drawFrame()
+                !handle.isVisible
+            }
+            val position = view.scrollY
+            activity.drag(direction = -1)
+            assertNotEquals("The page no longer follows the finger", position, view.scrollY)
+        }
+    }
+
+    @Test
+    fun `page handle follows the whole height of the screen while reading`() {
+        FakePdfEngine(pageCount = 40).install(context)
+        launch { activity ->
+            waitForFirstPage(activity)
+            val view = activity.pdfView
+            waitUntil("end of the document") {
+                view.scrollBy(0, 5_000)
+                activity.drawFrame()
+                view.firstVisiblePage + view.visiblePagesCount == 40
+            }
+            ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS)
+            activity.drawFrame()
+            val reach = activity.resources.getDimension(R.dimen.page_handle_reach)
+            val end = activity.pageHandle.translationY + activity.pageHandle.height
+            assertTrue("$end of ${view.height}", end >= view.height - reach - 2)
+            view.scrollTo(0, 60)
+            activity.drawFrame()
+            ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS)
+            activity.drawFrame()
+            assertTrue("${activity.pageHandle.translationY}", activity.pageHandle.translationY <= reach + 2)
+        }
+    }
+
+    @Test
+    fun `the page number is only written on the page handle`() {
+        FakePdfEngine(pageCount = 7, background = ::nightColor).install(context)
+        launch { activity ->
+            waitForFirstPage(activity)
+            val view = activity.pdfView
+            view.scrollBy(0, 300)
+            waitUntil("dark pages") {
+                activity.drawOnce()
+                activity.drawnPages().all { Color.red(it) < 60 }
+            }
+            view.scrollBy(0, 5)
+            activity.drawFrame()
+            assertTrue(activity.pageHandle.isVisible)
+            assertTrue(activity.drawnPages().all { Color.red(it) < 60 })
+        }
+    }
+
+    private fun ViewerActivity.drawnPages(): Set<Int> {
+        val pages = findViewById<View>(R.id.reader)
+        val image = Bitmap.createBitmap(pages.width, pages.height, Bitmap.Config.ARGB_8888)
+        pages.draw(Canvas(image))
+        return image.pixels()
+    }
+
+    @Test
+    fun `keeps the back gesture away from the page handle`() = launch { activity ->
+        waitForFirstPage(activity)
+        val handle = activity.pageHandle
+        val area = handle.systemGestureExclusionRects.single()
+        assertEquals(activity.window.decorView.width, handle.left + area.right)
+        assertEquals(handle.height, area.height())
+    }
+
+    private fun waitForFirstPage(activity: ViewerActivity) {
+        waitForDocument(activity)
+        waitUntil("first page") {
+            activity.drawOnce()
+            !activity.loading.isVisible
+        }
+    }
+
+    private fun ViewerActivity.touchHandle(action: Int, start: Long, position: Float) {
+        ShadowLooper.idleMainLooper(16, TimeUnit.MILLISECONDS)
+        val event = MotionEvent.obtain(start, SystemClock.uptimeMillis(), action, pageHandle.left + 20f, position, 0)
+        event.offsetLocation(-pageHandle.x, -pageHandle.y)
+        pageHandle.dispatchTouchEvent(event)
+        event.recycle()
+        drawFrame()
+    }
+
+    private val ViewerActivity.pageLabel: TextView
+        get() = findViewById(R.id.page_label)
+
     private fun launch(block: (ViewerActivity) -> Unit) {
         ActivityScenario.launch<ViewerActivity>(viewIntent()).use { it.onActivity(block) }
     }

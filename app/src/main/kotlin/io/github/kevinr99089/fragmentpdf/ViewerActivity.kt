@@ -50,12 +50,21 @@ class ViewerActivity : AppCompatActivity(), ReaderFragment.Host, WatermarkSheet.
     private lateinit var binding: ActivityViewerBinding
     private var pageCount = 0
     private var isImmersive = false
+    private var isHandleDragged = false
+    private var isImmersiveRequested = false
     private var systemBars = Insets.NONE
     private var keyboardHeight = 0
     private var loadingTimeout: Job? = null
 
     private val glassSurfaces: List<GlassLayout>
-        get() = listOf(binding.topBar, binding.navigationBar, binding.toolbarGlass, binding.searchGlass, binding.searchBar)
+        get() = listOf(
+            binding.topBar,
+            binding.navigationBar,
+            binding.toolbarGlass,
+            binding.searchGlass,
+            binding.searchBar,
+            binding.pageHandleGlass,
+        )
 
     private val reader: ReaderFragment by lazy { binding.reader.getFragment() }
 
@@ -104,6 +113,12 @@ class ViewerActivity : AppCompatActivity(), ReaderFragment.Host, WatermarkSheet.
     override val searchBar: ViewGroup
         get() = binding.searchBar
 
+    override val pageHandle: View
+        get() = binding.pageHandle
+
+    override val isLoading: Boolean
+        get() = binding.loading.isVisible
+
     override val openDocument: PreloadingDocument?
         get() = reader.openDocument
 
@@ -128,6 +143,7 @@ class ViewerActivity : AppCompatActivity(), ReaderFragment.Host, WatermarkSheet.
 
     override fun onDocumentFailed() {
         showDocumentActions(search = false, print = false)
+        isImmersiveRequested = false
         isImmersive = false
         updateBars()
         hideLoading()
@@ -136,7 +152,15 @@ class ViewerActivity : AppCompatActivity(), ReaderFragment.Host, WatermarkSheet.
     override fun onPasswordCancelled() = finish()
 
     override fun onImmersiveModeRequested(immersive: Boolean) {
+        isImmersiveRequested = immersive
+        if (isHandleDragged) return
         isImmersive = immersive
+        updateBars()
+    }
+
+    override fun onHandleDragged(isDragged: Boolean) {
+        isHandleDragged = isDragged
+        isImmersive = isDragged || isImmersiveRequested
         updateBars()
     }
 
@@ -275,6 +299,17 @@ class ViewerActivity : AppCompatActivity(), ReaderFragment.Host, WatermarkSheet.
         slide(binding.topBar, if (hideControls) -binding.topBar.height else 0)
         slide(binding.actions, if (hideControls) binding.actions.height + binding.actions.marginBottom else 0)
         slide(binding.navigationBar, if (hideNavigation) binding.navigationBar.height else 0)
+        placeHandle(hideControls)
+    }
+
+    private fun placeHandle(isReading: Boolean) {
+        val screen = binding.content.height
+        val reach = resources.getDimensionPixelSize(R.dimen.page_handle_reach)
+        val searchBar = binding.searchBar
+        val bottom = if (searchBar.isVisible) spaceBelowPages() else minOf(systemBars.bottom, reach)
+        val whileReading = minOf(systemBars.top, reach)..screen - bottom
+        val betweenBars = spaceAbovePages()..screen - systemBars.bottom - binding.actions.height
+        reader.setHandleRoom(if (isReading) whileReading else betweenBars, whileReading)
     }
 
     private fun showSystemBar(type: Int, visible: Boolean) {
@@ -309,13 +344,17 @@ class ViewerActivity : AppCompatActivity(), ReaderFragment.Host, WatermarkSheet.
     }
 
     private fun reserveSpaceForPages() {
+        reader.keepClear(above = spaceAbovePages(), below = spaceBelowPages())
+        placeHandle(isReading = isImmersive || reader.isTextSearchActive)
+    }
+
+    private fun spaceAbovePages() = systemBars.top + resources.getDimensionPixelSize(R.dimen.top_bar_height)
+
+    private fun spaceBelowPages(): Int {
         val searchBar = binding.searchBar
-        val controls = maxOf(systemBars.bottom, keyboardHeight)
-        val searchSpace = if (searchBar.isVisible) searchBar.height + 2 * resources.getDimensionPixelSize(R.dimen.search_bar_margin) else 0
-        reader.keepClear(
-            above = systemBars.top + resources.getDimensionPixelSize(R.dimen.top_bar_height),
-            below = if (searchBar.isVisible) controls + searchSpace else systemBars.bottom,
-        )
+        if (!searchBar.isVisible) return systemBars.bottom
+        val margins = 2 * resources.getDimensionPixelSize(R.dimen.search_bar_margin)
+        return maxOf(systemBars.bottom, keyboardHeight) + searchBar.height + margins
     }
 
     private fun keepContentClearOfSystemBars() {
