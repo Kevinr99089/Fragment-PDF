@@ -95,13 +95,13 @@ jobs:
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: |
           ./gradlew assembleRelease
-          mv app/build/outputs/apk/release/app-release.apk Lecteur-Fragment-PDF.apk
+          mv app/build/outputs/apk/release/app-release.apk Fragment-PDF.apk
 
       - name: Upload the APK
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ env.SIGNING_KEYSTORE_BASE64 != '' && 'Lecteur-Fragment-PDF' || 'Lecteur-Fragment-PDF-test-signature' }}
-          path: Lecteur-Fragment-PDF.apk
+          name: ${{ env.SIGNING_KEYSTORE_BASE64 != '' && 'Fragment-PDF' || 'Fragment-PDF-test-signature' }}
+          path: Fragment-PDF.apk
 
       - name: Publish the release
         if: startsWith(github.ref, 'refs/tags/v') && env.SIGNING_KEYSTORE_BASE64 != ''
@@ -109,7 +109,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" Lecteur-Fragment-PDF.apk --clobber
+            gh release upload "$GITHUB_REF_NAME" Fragment-PDF.apk --clobber
           else
-            gh release create "$GITHUB_REF_NAME" Lecteur-Fragment-PDF.apk --title "$GITHUB_REF_NAME" --generate-notes
+            gh release create "$GITHUB_REF_NAME" Fragment-PDF.apk --title "$GITHUB_REF_NAME" --generate-notes
           fi

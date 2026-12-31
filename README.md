@@ -4,7 +4,7 @@
 
 <p align="center">A discreet, open source PDF viewer for Android. No icon, no permission.<br><i>Un lecteur PDF discret et open source pour Android. Sans icône, sans permission.</i></p>
 
-<p align="center"><b><a href="../../releases/latest/download/Lecteur-Fragment-PDF.apk">⬇️ Download / Télécharger</a></b></p>
+<p align="center"><b><a href="../../releases/latest/download/Fragment-PDF.apk">⬇️ Download / Télécharger</a></b></p>
 
 <p align="center">
   <img src="docs/start.png" width="195" alt="A PDF opened in Fragment PDF">
