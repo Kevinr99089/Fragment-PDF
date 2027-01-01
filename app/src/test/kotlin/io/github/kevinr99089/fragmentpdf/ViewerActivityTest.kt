@@ -631,6 +631,85 @@ class ViewerActivityTest {
         assertEquals(handle.height, area.height())
     }
 
+    @Test
+    @Config(qualifiers = "w360dp-h780dp-xhdpi")
+    fun `sharpens a zoomed page while the handle is held still`() = launchZoomed { activity, _ ->
+        val release = activity.pullHandle()
+        activity.waitUntilSharp()
+        assertEquals(PdfView.GESTURE_STATE_INTERACTING, activity.pdfView.gestureState)
+        release()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h780dp-xhdpi")
+    fun `sharpens a zoomed page after the handle is released`() = launchZoomed { activity, _ ->
+        activity.pullHandle()()
+        activity.waitUntilSharp()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h780dp-xhdpi")
+    fun `sharpens the page reached with the handle and finds its links`() = launchZoomed { activity, linkedPages ->
+        activity.pdfView.scrollBy(0, 1)
+        activity.drawFrame()
+        val start = SystemClock.uptimeMillis()
+        val grab = activity.pageHandle.translationY + activity.pageHandle.height / 2f
+        activity.touchHandle(MotionEvent.ACTION_DOWN, start, grab)
+        for (distance in 40..600 step 40) activity.touchHandle(MotionEvent.ACTION_MOVE, start, grab + distance)
+        activity.touchHandle(MotionEvent.ACTION_UP, start, grab + 600)
+        assertTrue(activity.pdfView.firstVisiblePage > 2)
+        waitUntil("links") {
+            activity.drawFrame()
+            activity.pdfView.firstVisiblePage in linkedPages
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h780dp-xhdpi")
+    fun `sharpens a zoomed page while a finger holds it`() = launchZoomed { activity, _ ->
+        val start = SystemClock.uptimeMillis()
+        activity.touch(MotionEvent.ACTION_DOWN, start, 0.9f)
+        for (step in 1..16) {
+            activity.touch(MotionEvent.ACTION_MOVE, start, 0.9f - step * 0.05f)
+            activity.drawFrame()
+        }
+        assertFalse(activity.pdfView.arePagesFullyRendered())
+        activity.waitUntilSharp()
+        assertEquals(PdfView.GESTURE_STATE_INTERACTING, activity.pdfView.gestureState)
+        activity.touch(MotionEvent.ACTION_UP, start, 0.1f)
+    }
+
+    private fun launchZoomed(block: (ViewerActivity, MutableList<Int>) -> Unit) {
+        val linkedPages = CopyOnWriteArrayList<Int>()
+        FakePdfEngine(pageCount = 12, linking = { linkedPages += it }).install(context)
+        launch { activity ->
+            waitForFirstPage(activity)
+            activity.pdfView.zoom = 6f
+            activity.waitUntilSharp()
+            block(activity, linkedPages)
+        }
+    }
+
+    /** Stays within a page: the library draws the details by itself when another one appears. */
+    private fun ViewerActivity.pullHandle(): () -> Unit {
+        val page = pdfView.firstVisiblePage
+        pdfView.scrollBy(0, 1)
+        drawFrame()
+        val start = SystemClock.uptimeMillis()
+        val grab = pageHandle.translationY + pageHandle.height / 2f
+        touchHandle(MotionEvent.ACTION_DOWN, start, grab)
+        for (distance in 5..25 step 5) touchHandle(MotionEvent.ACTION_MOVE, start, grab + distance)
+        assertEquals(page, pdfView.firstVisiblePage)
+        assertEquals(1, pdfView.visiblePagesCount)
+        assertFalse(pdfView.arePagesFullyRendered())
+        return { touchHandle(MotionEvent.ACTION_UP, start, grab + 25) }
+    }
+
+    private fun ViewerActivity.waitUntilSharp() = waitUntil("sharp page") {
+        drawFrame()
+        pdfView.arePagesFullyRendered()
+    }
+
     private fun waitForFirstPage(activity: ViewerActivity) {
         waitForDocument(activity)
         waitUntil("first page") {

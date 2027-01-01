@@ -36,6 +36,7 @@ import androidx.pdf.viewer.fragment.PdfViewerFragment
 import com.google.android.material.R as MaterialR
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.loadingindicator.LoadingIndicator
+import io.github.kevinr99089.fragmentpdf.pages.PageSharpener
 import io.github.kevinr99089.fragmentpdf.pages.PreloadingDocument
 import io.github.kevinr99089.fragmentpdf.pages.PreloadingLoader
 import io.github.kevinr99089.fragmentpdf.selection.SmoothSelectionLoader
@@ -161,6 +162,10 @@ class ReaderFragment : PdfViewerFragment() {
         pdfView.clipToPadding = false
         centering = ShortDocumentCentering(pdfView).also(pdfView.viewTreeObserver::addOnPreDrawListener)
         pageHandle = PageHandle(pdfView, host.pageHandle, host).also(pdfView.viewTreeObserver::addOnPreDrawListener)
+        PageSharpener(pdfView).let {
+            pdfView.viewTreeObserver.addOnPreDrawListener(it)
+            pdfView.addOnGestureStateChangedListener(it)
+        }
         setHandleRoom(handleRoom, handleRoomWhileReading)
         pageView = pdfView
         reserveSpace()
