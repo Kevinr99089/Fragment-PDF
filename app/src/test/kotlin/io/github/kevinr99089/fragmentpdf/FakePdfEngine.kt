@@ -26,6 +26,7 @@ class FakePdfEngine(
     private val drawing: (Int) -> Unit = {},
     private val searching: (Int) -> Unit = {},
     private val measuring: (Int) -> Unit = {},
+    private val linking: (Int) -> Unit = {},
     private val background: (Int) -> Int = { Color.WHITE },
 ) {
 
@@ -49,6 +50,7 @@ class FakePdfEngine(
         "numPages" -> pageCount
         "getPageDimensions" -> Dimensions(PAGE_WIDTH, PAGE_HEIGHT).also { measuring(arguments[0] as Int) }
         "searchPageText" -> emptyList<Any>().also { searching(arguments[0] as Int) }
+        "getPageGotoLinks" -> null.also { linking(arguments[0] as Int) }
         "getPageBitmap" -> drawPage(arguments[0] as Int, arguments[1] as Int, arguments[2] as Int)
         "getTileBitmap" -> drawTile(arguments.map { it as? Int ?: 0 })
         else -> when (method.returnType) {

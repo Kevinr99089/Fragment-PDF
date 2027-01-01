@@ -13,8 +13,8 @@ android {
         applicationId = "io.github.kevinr99089.fragmentpdf"
         minSdk = 28
         targetSdk = 37
-        versionCode = 24
-        versionName = "1.1.2"
+        versionCode = 25
+        versionName = "1.1.3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -33,7 +33,7 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
